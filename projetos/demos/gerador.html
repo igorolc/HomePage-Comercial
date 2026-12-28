@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Painel UNESP - Gerador</title>
+<meta name="description" content="Supervisão e Controle de Gerador e USCA - Painel UNESP." />
+
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+<meta name="theme-color" content="#131b2e" />
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="mock-server.js"></script>
+<script src="navbar.js?v=2.9.6"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    screens: {
+                        'xs': '480px'
+                    },
+                    "colors": {
+                        "surface-container-low": "#f6f3f5",
+                        "background": "#fcf8fa",
+                        "on-primary-fixed": "#131b2e",
+                        "surface-container": "#f0edef",
+                        "on-background": "#1b1b1d",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-surface": "#303032",
+                        "surface-tint": "#565e74",
+                        "error": "#ba1a1a",
+                        "outline": "#76777d",
+                        "on-surface-variant": "#45464d",
+                        "secondary": "#515f74",
+                        "secondary-container": "#d5e3fd",
+                        "surface-container-highest": "#e4e2e4",
+                        "surface": "#fcf8fa",
+                        "outline-variant": "#c6c6cd",
+                        "primary": "#000000",
+                        "surface-container-high": "#eae7e9",
+                        "primary-container": "#131b2e",
+                        "error-container": "#ffdad6",
+                        "on-surface": "#1b1b1d",
+                        "on-primary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem"
+                    },
+                    "spacing": {
+                        "card-gap": "16px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "data-lg": ["JetBrains Mono"],
+                        "data-md": ["JetBrains Mono"],
+                        "label-sm": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "display-lg": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "data-lg": ["24px", { "lineHeight": "32px", "fontWeight": "500" }],
+                        "data-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #fcf8fa; color: #1b1b1d; }
+        .data-mono { font-family: 'JetBrains Mono', monospace; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .card { background-color: #ffffff; border: 1px solid #c6c6cd; }
+        
+        .spin-slow {
+            animation: spin 3s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+
+<!-- Reusable TopNavBar Header Placeholder -->
+<header id="topNavBarHeader"></header>
+
+<!-- Main Content (Full width without sidebar) -->
+<main class="pt-[96px] md:pt-[64px] min-h-screen">
+<div class="p-3 sm:p-6">
+<div class="mb-4 sm:mb-6 flex flex-col xs:flex-row xs:items-end justify-between gap-3 border-b border-outline-variant pb-3">
+<div>
+<h1 class="font-display-lg text-[18px] xs:text-[22px] sm:text-display-lg font-bold text-on-surface leading-tight">Gerador</h1>
+<p class="font-body-md text-[12px] sm:text-body-md text-on-surface-variant mt-1 leading-snug">Supervisão de telemetria do gerador e controle de transferência automática.</p>
+</div>
+<div class="flex flex-wrap items-center gap-2 self-start xs:self-auto">
+<!-- Status de Comunicação com a USCA -->
+<div id="uscaConnectionBadge" class="bg-surface-container px-2.5 sm:px-3 py-1.5 border border-outline-variant rounded flex items-center gap-2 shadow-xs transition-all">
+    <div id="uscaConnectionDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></div>
+    <span id="uscaConnectionText" class="font-data-md text-[12px] sm:text-[13px] font-bold text-on-surface">CONECTANDO...</span>
+</div>
+</div>
+</div>
+
+<!-- Banner de Modo Somente Leitura para Perfil Visualizador -->
+<div id="viewerReadOnlyBanner" class="hidden mb-4 p-3 sm:p-3.5 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-xs animate-in fade-in">
+    <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-full bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 flex items-center justify-center shrink-0 font-bold mt-0.5 sm:mt-0">
+            <span class="material-symbols-outlined text-[20px]">visibility</span>
+        </div>
+        <div class="min-w-0">
+            <h4 class="text-[12px] xs:text-[13px] font-bold text-sky-900 dark:text-sky-200">Modo Somente Leitura Ativo (Perfil Visualizador)</h4>
+            <p class="text-[11px] xs:text-[12px] text-sky-700 dark:text-sky-300 leading-relaxed mt-0.5">Você possui permissão para acompanhar a telemetria do gerador e QTA. Modos e comandos de partida/parada estão desativados.</p>
+        </div>
+    </div>
+    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-200/70 dark:bg-sky-900 text-sky-800 dark:text-sky-200 shrink-0 self-start sm:self-center">Apenas Leitura</span>
+</div>
+
+<!-- Notificação Toast Flutuante -->
+<div id="toastNotification" class="fixed bottom-6 right-6 z-[150] hidden max-w-md px-4 py-3 rounded-lg shadow-xl text-[13px] font-bold flex items-center gap-3 transition-all">
+    <span id="toastIcon" class="material-symbols-outlined text-[20px]">info</span>
+    <span id="toastMessage" class="flex-1"></span>
+</div>
+
+<div class="grid grid-cols-12 gap-card-gap">
+<!-- Left Column: Topologia & Controles -->
+<div class="col-span-12 lg:col-span-5 flex flex-col gap-card-gap">
+<!-- Topologia de Potência -->
+<div class="card p-3 sm:p-4 rounded-DEFAULT flex flex-col shadow-sm">
+<h2 class="font-headline-md text-[15px] sm:text-[18px] font-bold mb-3 border-b border-surface-container-highest pb-2 text-on-surface">Topologia de Potência (QTA)</h2>
+<div class="flex-grow flex flex-col items-center justify-center p-2 sm:p-5 bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+<div class="flex items-center justify-between w-full max-w-full gap-1 sm:gap-2 mb-3 sm:mb-6">
+<!-- Rede Elétrica -->
+<div class="text-center flex-1 min-w-0 max-w-[90px] sm:max-w-none px-0.5">
+<span id="qtaMainsIcon" class="material-symbols-outlined text-[24px] sm:text-[40px] text-emerald-600 block mx-auto leading-none">electric_bolt</span>
+<div class="font-label-sm text-[9px] sm:text-[11px] font-bold mt-1 text-on-surface-variant leading-tight">
+    <span class="block">REDE</span>
+    <span class="hidden sm:inline">ELÉTRICA</span>
+</div>
+<div id="qtaMainsVoltage" class="font-data-md text-[11px] sm:text-[14px] font-bold text-emerald-700 leading-tight mt-0.5">---V</div>
+</div>
+
+<!-- Contator CRD (Rede) -->
+<div id="qtaCrdLine" class="flex-1 min-w-[28px] sm:min-w-[50px] max-w-[65px] h-1 bg-emerald-600 relative transition-colors mx-0.5">
+<div id="qtaCrdBadge" class="absolute -top-3 left-1/2 transform -translate-x-1/2 px-1 py-0.5 border border-emerald-600 sm:border-2 bg-white text-[7px] xs:text-[8px] sm:text-[9px] font-bold text-emerald-700 rounded whitespace-nowrap transition-all shadow-2xs">CRD FECHADO</div>
+</div>
+
+<!-- Carga -->
+<div class="flex flex-col items-center border-2 border-primary p-1 sm:p-3 bg-surface-container-low min-w-[65px] sm:min-w-[110px] max-w-[110px] rounded shrink-0">
+<div class="font-label-sm text-[9px] sm:text-[11px] font-bold mb-0.5 text-on-surface-variant">CARGA</div>
+<div id="qtaLoadPower" class="font-data-lg text-[13px] sm:text-[20px] font-bold text-on-surface text-center leading-none">--- kW</div>
+</div>
+
+<!-- Contator CGR (Gerador) -->
+<div id="qtaCgrLine" class="flex-1 min-w-[28px] sm:min-w-[50px] max-w-[65px] h-1 bg-outline relative transition-colors mx-0.5">
+<div id="qtaCgrBadge" class="absolute -top-3 left-1/2 transform -translate-x-1/2 px-1 py-0.5 border border-outline sm:border-2 bg-white text-[7px] xs:text-[8px] sm:text-[9px] font-bold text-outline rounded whitespace-nowrap transition-all shadow-2xs">CGR ABERTO</div>
+</div>
+
+<!-- Gerador -->
+<div id="qtaGensetBlock" class="text-center opacity-60 flex-1 min-w-0 max-w-[90px] sm:max-w-none px-0.5 transition-all">
+<span id="qtaGensetIcon" class="material-symbols-outlined text-[24px] sm:text-[40px] text-outline block mx-auto leading-none">mode_fan</span>
+<div class="font-label-sm text-[9px] sm:text-[11px] font-bold mt-1 text-on-surface-variant leading-tight">
+    <span class="block">GERADOR</span>
+</div>
+<div id="qtaGensetVoltage" class="font-data-md text-[11px] sm:text-[14px] font-bold text-on-surface-variant leading-tight mt-0.5">0V</div>
+</div>
+</div>
+
+<div class="flex flex-wrap justify-center gap-2.5 sm:gap-4 font-label-sm text-[10px] sm:text-[11px] text-on-surface-variant pt-2 border-t border-surface-container-highest w-full text-center">
+<span class="flex items-center gap-1.5"><div class="w-2.5 h-2.5 bg-emerald-600 rounded-full"></div> Contator Fechado</span>
+<span class="flex items-center gap-1.5"><div class="w-2.5 h-2.5 bg-white border border-outline rounded-full"></div> Contator Aberto</span>
+</div>
+</div>
+</div>
+
+<!-- Painel de Controle -->
+<div id="generatorControlPanel" class="card p-3 sm:p-4 rounded-DEFAULT shadow-sm">
+<h2 class="font-headline-md text-[15px] sm:text-[18px] font-bold mb-3 border-b border-surface-container-highest pb-2 text-on-surface">Painel de Controle de Operação</h2>
+<div class="grid grid-cols-3 gap-2 mb-3">
+<button id="btnModeOff" class="bg-surface-container hover:bg-surface-container-high border border-outline-variant min-h-[40px] py-2 px-1 font-body-md text-[11px] xs:text-[12px] sm:text-[13px] font-bold rounded transition-colors text-on-surface-variant cursor-pointer flex items-center justify-center text-center" onclick="confirmAction('Modo Desligado / Parar (STOP)', this, 'setGenMode', 'USCA_STOP_GMG')">OFF / RESET</button>
+<button id="btnModeManual" class="bg-surface-container hover:bg-surface-container-high border border-outline-variant min-h-[40px] py-2 px-1 font-body-md text-[11px] xs:text-[12px] sm:text-[13px] font-bold rounded transition-colors text-on-surface-variant cursor-pointer flex items-center justify-center text-center" onclick="confirmAction('Modo Manual Gerador', this, 'setGenMode', 'USCA_SET_MANUAL')">MANUAL</button>
+<button id="btnModeAuto" class="bg-primary text-on-primary border border-primary min-h-[40px] py-2 px-1 font-body-md text-[11px] xs:text-[12px] sm:text-[13px] font-bold rounded transition-colors shadow-xs cursor-pointer flex items-center justify-center text-center" onclick="confirmAction('Modo Automático Gerador', this, 'setGenMode', 'USCA_SET_AUTO')">AUTO</button>
+</div>
+<div class="grid grid-cols-2 gap-2 sm:gap-3 mb-3">
+<button id="btnStart" class="bg-surface-container-lowest border border-outline-variant min-h-[44px] py-2.5 sm:py-3 font-headline-md text-[13px] xs:text-[14px] sm:text-[16px] font-bold rounded transition-colors text-emerald-700 hover:bg-emerald-50 cursor-pointer flex items-center justify-center text-center shadow-2xs" onclick="confirmAction('Ligar Grupo Gerador (START)', this, 'genStart', 'USCA_START_GMG')">START (LIGAR)</button>
+<button id="btnStop" class="bg-surface-container-lowest border border-outline-variant min-h-[44px] py-2.5 sm:py-3 font-headline-md text-[13px] xs:text-[14px] sm:text-[16px] font-bold rounded hover:bg-error-container hover:text-error transition-colors text-red-700 cursor-pointer flex items-center justify-center text-center shadow-2xs" onclick="confirmAction('Parar Grupo Gerador (STOP)', this, 'genStop', 'USCA_STOP_GMG')">STOP (PARAR)</button>
+</div>
+
+<!-- Manobra de Chaves ATS (QTA) -->
+<div class="border-t border-surface-container-highest pt-3 mt-3 mb-3">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-[11px] font-bold text-on-surface-variant uppercase flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">swap_horiz</span>
+<span>MANOBRA</span>
+</span>
+<span id="qtaModeNotice" class="text-[10px] text-amber-700 font-medium">(Requer Modo Manual)</span>
+</div>
+<div class="grid grid-cols-1 xs:grid-cols-2 gap-2.5">
+<button id="btnTransferMains" class="bg-surface-container-lowest border border-outline-variant p-2.5 rounded transition-all hover:bg-blue-50/70 text-left flex flex-col justify-between cursor-pointer group min-h-[56px]" onclick="confirmAction('Transferir Carga para a REDE (Fechar CRD)', this, 'manobraCRD', 'USCA_MANOBRA_CRD')">
+<div class="flex items-center justify-between w-full mb-1">
+<span class="text-[11px] font-bold text-blue-900 group-hover:text-blue-700">CHAVE REDE (CRD)</span>
+<span id="btnCrdStatusDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+</div>
+<div class="text-[10px] text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-blue-700">power</span>
+<span>Comutar para Concessionária</span>
+</div>
+</button>
+
+<button id="btnTransferGenset" class="bg-surface-container-lowest border border-outline-variant p-2.5 rounded transition-all hover:bg-amber-50/70 text-left flex flex-col justify-between cursor-pointer group min-h-[56px]" onclick="confirmAction('Transferir Carga para o GERADOR (Fechar CGR)', this, 'manobraCGR', 'USCA_MANOBRA_CGR')">
+<div class="flex items-center justify-between w-full mb-1">
+<span class="text-[11px] font-bold text-amber-900 group-hover:text-amber-700">CHAVE GERADOR (CGR)</span>
+<span id="btnCgrStatusDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+</div>
+<div class="text-[10px] text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-amber-700">electric_bolt</span>
+<span>Comutar para Gerador</span>
+</div>
+</button>
+</div>
+</div>
+
+<div class="flex justify-end">
+<button id="btnResetAlarms" class="min-h-[38px] px-3.5 py-1.5 text-[12px] font-bold text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border border-outline-variant rounded transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs" onclick="confirmAction('Resetar Alarmes da USCA', this, 'resetAlarms', 'USCA_RESET_ALARMS')">
+<span class="material-symbols-outlined text-[16px]">restart_alt</span>
+<span>Resetar Alarmes</span>
+</button>
+</div>
+</div>
+
+<!-- Telemetria Operacional & Ciclos de Trabalho do Gerador -->
+<div class="card p-3 sm:p-4 rounded-DEFAULT shadow-sm">
+    <div class="flex flex-wrap items-center justify-between pb-2.5 mb-3 border-b border-surface-container-highest gap-2">
+        <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[20px] sm:text-[22px]">timelapse</span>
+            <h2 class="font-headline-md text-[15px] sm:text-[18px] font-bold text-on-surface">Telemetria de Operação</h2>
+        </div>
+        <div class="flex items-center gap-2">
+            <span id="genAnalyticsStatusBadge" class="hidden text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded"></span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <!-- Tempo Atual -->
+        <div class="border border-outline-variant rounded p-2.5 sm:p-3 bg-surface-container-lowest flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1.5">
+                <span class="font-label-sm text-[10px] text-outline uppercase font-bold">Status Atual da Operação</span>
+                <span class="material-symbols-outlined text-[16px] text-outline">timer</span>
+            </div>
+            <div id="genCurrentStateDuration" class="font-data-lg text-[18px] sm:text-[20px] font-bold text-on-surface">--</div>
+            <div id="genCurrentStateDesc" class="font-label-sm text-[11px] text-on-surface-variant mt-0.5">Calculando tempo contínuo...</div>
+        </div>
+
+        <!-- Média Sem Rodar (Em Espera / Standby) -->
+        <div class="border border-outline-variant rounded p-2.5 sm:p-3 bg-surface-container-lowest flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1.5">
+                <span class="font-label-sm text-[10px] text-outline uppercase font-bold">Tempo Médio Sem Rodar</span>
+                <span class="material-symbols-outlined text-[16px] text-amber-600">bedtime</span>
+            </div>
+            <div id="genAvgIdleDuration" class="font-data-lg text-[18px] sm:text-[20px] font-bold text-amber-700">--</div>
+            <div id="genAvgIdleCycles" class="font-label-sm text-[11px] text-on-surface-variant mt-0.5">Aguardando ciclos finalizados</div>
+        </div>
+
+        <!-- Média Rodando (Em Operação) -->
+        <div class="border border-outline-variant rounded p-2.5 sm:p-3 bg-surface-container-lowest flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1.5">
+                <span class="font-label-sm text-[10px] text-outline uppercase font-bold">Tempo Médio Rodando</span>
+                <span class="material-symbols-outlined text-[16px] text-emerald-600">bolt</span>
+            </div>
+            <div id="genAvgOnDuration" class="font-data-lg text-[18px] sm:text-[20px] font-bold text-emerald-700">--</div>
+            <div id="genAvgOnCycles" class="font-label-sm text-[11px] text-on-surface-variant mt-0.5">Aguardando ciclos finalizados</div>
+        </div>
+    </div>
+
+    <!-- Seção de Frequência de Acionamentos por Período -->
+    <div class="mt-3 pt-3 border-t border-surface-container-highest">
+        <div class="flex items-center justify-between mb-2">
+            <span class="font-label-sm text-[11px] font-bold text-on-surface flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px] text-primary">history</span>
+                Frequência de Acionamentos
+            </span>
+            <span class="text-[10px] text-on-surface-variant font-medium">Ciclos concluídos</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            <!-- Últimos 7 Dias -->
+            <div class="border border-outline-variant rounded p-2.5 bg-surface-container-lowest flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="font-label-sm text-[10px] text-outline uppercase font-bold">Últimos 7 Dias</span>
+                    <span class="material-symbols-outlined text-[15px] text-blue-600">date_range</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="genAct7dCount" class="font-data-lg text-[18px] sm:text-[20px] font-bold text-blue-700">--</span>
+                    <span class="text-[11px] font-medium text-on-surface-variant">partida(s)</span>
+                </div>
+                <div id="genAct7dHours" class="font-label-sm text-[10.5px] text-on-surface-variant mt-0.5">-- h em operação</div>
+            </div>
+
+            <!-- Últimos 30 Dias -->
+            <div class="border border-outline-variant rounded p-2.5 bg-surface-container-lowest flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="font-label-sm text-[10px] text-outline uppercase font-bold">Últimos 30 Dias</span>
+                    <span class="material-symbols-outlined text-[15px] text-indigo-600">calendar_month</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="genAct30dCount" class="font-data-lg text-[18px] sm:text-[20px] font-bold text-indigo-700">--</span>
+                    <span class="text-[11px] font-medium text-on-surface-variant">partida(s)</span>
+                </div>
+                <div id="genAct30dHours" class="font-label-sm text-[10.5px] text-on-surface-variant mt-0.5">-- h em operação</div>
+            </div>
+
+            <!-- Período Customizado (3m, 6m, 12m) -->
+            <div class="border border-outline-variant rounded p-2.5 bg-surface-container-lowest flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="font-label-sm text-[10px] text-outline uppercase font-bold">Período Customizado</span>
+                    <select id="genCustomPeriodSelect" class="text-[10px] font-bold border border-outline-variant rounded px-1.5 py-0.5 bg-surface text-on-surface focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer" onchange="handleGenCustomPeriodChange(this.value)">
+                        <option value="90" selected>3 Meses</option>
+                        <option value="180">6 Meses</option>
+                        <option value="365">12 Meses (1 ano)</option>
+                    </select>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="genActCustomCount" class="font-data-lg text-[18px] sm:text-[20px] font-bold text-purple-700">--</span>
+                    <span class="text-[11px] font-medium text-on-surface-variant">partida(s)</span>
+                </div>
+                <div id="genActCustomHours" class="font-label-sm text-[10.5px] text-on-surface-variant mt-0.5">-- h em operação</div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Right Column: Telemetria & Parâmetros -->
+<div class="col-span-12 lg:col-span-7 flex flex-col gap-card-gap">
+<!-- Medições Elétricas -->
+<div class="card p-3 sm:p-4 rounded-DEFAULT shadow-sm">
+<h2 class="font-headline-md text-[15px] sm:text-[18px] font-bold mb-3 border-b border-surface-container-highest pb-2 text-on-surface">Medições Elétricas</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+<!-- Rede Elétrica -->
+<div class="border border-outline-variant p-3 bg-surface-container-lowest rounded">
+<div class="font-label-sm text-[11px] font-bold text-on-surface-variant mb-2 uppercase">Rede Elétrica Concessionária (L-N)</div>
+<div class="grid grid-cols-3 gap-2 text-center">
+<div class="bg-surface-container-low p-1.5 rounded"><span class="text-[10px] text-outline font-bold">L1</span> <div id="mainsV1" class="font-data-md text-[14px] sm:text-[15px] font-bold">---V</div></div>
+<div class="bg-surface-container-low p-1.5 rounded"><span class="text-[10px] text-outline font-bold">L2</span> <div id="mainsV2" class="font-data-md text-[14px] sm:text-[15px] font-bold">---V</div></div>
+<div class="bg-surface-container-low p-1.5 rounded"><span class="text-[10px] text-outline font-bold">L3</span> <div id="mainsV3" class="font-data-md text-[14px] sm:text-[15px] font-bold">---V</div></div>
+</div>
+<div id="mainsFreq" class="mt-3 font-data-md text-[12px] sm:text-[13px] font-bold text-emerald-700 text-right">Frequência: --- Hz</div>
+</div>
+<!-- Gerador -->
+<div id="gensetCardBlock" class="border border-outline-variant p-3 bg-surface-container-low opacity-80 rounded transition-all">
+<div class="font-label-sm text-[11px] font-bold text-on-surface-variant mb-2 uppercase">Grupo Gerador GMG (L-N)</div>
+<div class="grid grid-cols-3 gap-2 text-center">
+<div class="bg-surface-container-lowest p-1.5 rounded"><span class="text-[10px] text-outline font-bold">L1</span> <div id="gensetV1" class="font-data-md text-[14px] sm:text-[15px] font-bold">0V</div></div>
+<div class="bg-surface-container-lowest p-1.5 rounded"><span class="text-[10px] text-outline font-bold">L2</span> <div id="gensetV2" class="font-data-md text-[14px] sm:text-[15px] font-bold">0V</div></div>
+<div class="bg-surface-container-lowest p-1.5 rounded"><span class="text-[10px] text-outline font-bold">L3</span> <div id="gensetV3" class="font-data-md text-[14px] sm:text-[15px] font-bold">0V</div></div>
+</div>
+<div id="gensetFreq" class="mt-3 font-data-md text-[12px] sm:text-[13px] font-bold text-on-surface-variant text-right">Frequência: 0.0 Hz</div>
+</div>
+<!-- Corrente e Potência da Carga -->
+<div class="border border-outline-variant p-3 bg-surface-container-lowest col-span-1 sm:col-span-2 rounded">
+<div class="flex flex-col xs:flex-row xs:items-center justify-between gap-1.5 mb-2.5">
+    <div class="font-label-sm text-[11px] font-bold text-on-surface-variant uppercase">Corrente da Carga &amp; Potência Consumida</div>
+    <div class="text-[11px] font-bold text-on-surface-variant flex items-center gap-1 self-start xs:self-auto">
+        <span class="material-symbols-outlined text-[15px] text-amber-600">offline_bolt</span>
+        <span>Uso Carga:</span>
+        <span id="loadPowerPercentText" class="text-primary font-bold">0.0%</span>
+    </div>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+<div class="bg-surface-container-low p-2 rounded text-center">
+<div id="loadCurrentL1" class="font-data-lg text-[18px] sm:text-[20px] font-bold text-on-surface">---A</div>
+<div class="text-[10px] text-outline font-bold mt-0.5">Corrente L1</div>
+</div>
+<div class="bg-surface-container-low p-2 rounded text-center">
+<div id="loadCurrentL2" class="font-data-lg text-[18px] sm:text-[20px] font-bold text-on-surface">---A</div>
+<div class="text-[10px] text-outline font-bold mt-0.5">Corrente L2</div>
+</div>
+<div class="bg-surface-container-low p-2 rounded text-center">
+<div id="loadCurrentL3" class="font-data-lg text-[18px] sm:text-[20px] font-bold text-on-surface">---A</div>
+<div class="text-[10px] text-outline font-bold mt-0.5">Corrente L3</div>
+</div>
+<div class="sm:border-l border-outline-variant sm:pl-4 p-2 bg-surface-container-low sm:bg-transparent rounded sm:rounded-none flex flex-col justify-center text-center sm:text-left">
+<div id="loadPowerKw" class="font-data-md text-[13px] sm:text-[14px] font-bold text-on-surface">--- kW</div>
+<div id="loadPowerKva" class="font-data-md text-[11px] sm:text-[12px] text-on-surface-variant">--- kVA</div>
+<div id="loadPowerFactor" class="text-[10px] text-outline font-bold mt-0.5">Fator Potência (FP): ---</div>
+</div>
+</div>
+
+<!-- Barra Visual de Medição de Demanda de Carga (%) -->
+<div class="mt-3 pt-2.5 border-t border-outline-variant/60">
+    <div class="flex items-center justify-between text-[11px] mb-1">
+        <span class="text-on-surface-variant font-medium flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px] text-outline">speed</span>
+            Capacidade (<span id="loadNominalKwVal">276</span> kW)
+        </span>
+        <span class="text-[10px] text-on-surface-variant font-medium">
+            Demanda Atual
+        </span>
+    </div>
+    <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden flex">
+        <div id="loadPowerProgressBar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%;"></div>
+    </div>
+    <div class="flex justify-between text-[8px] xs:text-[9px] text-outline font-mono mt-1 gap-1">
+        <span>0%</span>
+        <span>25%</span>
+        <span>50%</span>
+        <span>75% (Ideal)</span>
+        <span>100% (Nominal)</span>
+    </div>
+</div>
+
+<!-- Métricas de Pico e Média de Carga (Demanda Histórica) -->
+<div class="mt-3 pt-2.5 border-t border-outline-variant/60 grid grid-cols-1 sm:grid-cols-3 gap-2">
+    <!-- Pico Máximo Histórico -->
+    <div class="bg-surface-container-low p-2 rounded border border-outline-variant/60 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+            <span class="text-[10px] text-outline font-bold uppercase tracking-wider">Pico Histórico</span>
+            <span class="material-symbols-outlined text-[15px] text-red-600">trending_up</span>
+        </div>
+        <div class="my-1">
+            <span id="loadPeakAllTimeKw" class="font-data-md text-[14px] sm:text-[15px] font-bold text-red-700">0.0 kW</span>
+            <span id="loadPeakAllTimePct" class="text-[11px] font-bold text-red-600 ml-1">(0.0%)</span>
+        </div>
+        <div id="loadPeakAllTimeTime" class="text-[9px] text-on-surface-variant truncate">Nenhum registro ainda</div>
+    </div>
+
+    <!-- Pico do Ciclo Ativo / Última Partida -->
+    <div class="bg-surface-container-low p-2 rounded border border-outline-variant/60 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+            <span class="text-[10px] text-outline font-bold uppercase tracking-wider">Pico Deste Ciclo</span>
+            <span class="material-symbols-outlined text-[15px] text-amber-600">bolt</span>
+        </div>
+        <div class="my-1">
+            <span id="loadPeakCycleKw" class="font-data-md text-[14px] sm:text-[15px] font-bold text-amber-700">0.0 kW</span>
+            <span id="loadPeakCyclePct" class="text-[11px] font-bold text-amber-600 ml-1">(0.0%)</span>
+        </div>
+        <div id="loadPeakCycleTime" class="text-[9px] text-on-surface-variant truncate">Motor em repouso</div>
+    </div>
+
+    <!-- Média de Demanda em Operação -->
+    <div class="bg-surface-container-low p-2 rounded border border-outline-variant/60 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+            <span class="text-[10px] text-outline font-bold uppercase tracking-wider">Média em Carga</span>
+            <span class="material-symbols-outlined text-[15px] text-primary">equalizer</span>
+        </div>
+        <div class="my-1">
+            <span id="loadAvgKw" class="font-data-md text-[14px] sm:text-[15px] font-bold text-on-surface">0.0 kW</span>
+            <span id="loadAvgPct" class="text-[11px] font-bold text-primary ml-1">(0.0%)</span>
+        </div>
+        <div id="loadAvgSamples" class="text-[9px] text-on-surface-variant truncate">0 amostras computadas</div>
+    </div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Parâmetros Mecânicos e Acúmulo do Motor -->
+<div class="card p-3 sm:p-4 rounded-DEFAULT shadow-sm">
+<h2 class="font-headline-md text-[15px] sm:text-[18px] font-bold mb-3 border-b border-surface-container-highest pb-2 text-on-surface">Parâmetros Mecânicos & Acumuladores</h2>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+<div class="border border-outline-variant p-2 text-center bg-surface-container-lowest rounded">
+<span class="material-symbols-outlined text-outline text-[20px] sm:text-[22px] mb-1">speed</span>
+<div id="engineRpm" class="font-data-md text-[15px] sm:text-[16px] font-bold">0</div>
+<div class="font-label-sm text-[10px] text-on-surface-variant font-bold">Rotação (RPM)</div>
+</div>
+<div class="border border-outline-variant p-2 text-center bg-surface-container-lowest rounded">
+<span class="material-symbols-outlined text-outline text-[20px] sm:text-[22px] mb-1">battery_charging_full</span>
+<div id="engineBatteryVolt" class="font-data-md text-[15px] sm:text-[16px] font-bold">0.0</div>
+<div class="font-label-sm text-[10px] text-on-surface-variant font-bold">Bateria (Vdc)</div>
+</div>
+<div class="border border-outline-variant p-2 text-center bg-surface-container-lowest rounded">
+<span class="material-symbols-outlined text-outline text-[20px] sm:text-[22px] mb-1">schedule</span>
+<div id="engineHourmeter" class="font-data-md text-[13px] sm:text-[14px] font-bold">0.0</div>
+<div class="font-label-sm text-[10px] text-on-surface-variant font-bold">Horímetro (h)</div>
+</div>
+<div class="border border-outline-variant p-2 text-center bg-surface-container-lowest rounded">
+<span class="material-symbols-outlined text-outline text-[20px] sm:text-[22px] mb-1">offline_bolt</span>
+<div id="loadEnergyKwhVal" class="font-data-md text-[13px] sm:text-[14px] font-bold text-on-surface">--</div>
+<div class="font-label-sm text-[10px] text-on-surface-variant font-bold">Energia Total (kWh)</div>
+</div>
+</div>
+</div>
+
+<!-- Alarmes Ativos -->
+<div id="alarmsCard" class="card p-3 sm:p-4 rounded-DEFAULT border-l-4 border-l-emerald-600 shadow-sm transition-all">
+<div class="mb-2 border-b border-surface-container-highest pb-2 flex flex-col xs:flex-row xs:items-center justify-between gap-2">
+<div class="flex items-center gap-2 min-w-0">
+    <h2 class="font-headline-md text-[15px] sm:text-[18px] font-bold text-on-surface">Alarmes Ativos</h2>
+    <span id="alarmCountBadge" class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-xs shrink-0">0 Alarmes</span>
+</div>
+<div class="flex items-center gap-1.5 shrink-0 self-start xs:self-auto">
+    <button id="btnOpenStopAlertSettings" type="button" onclick="openGeneratorStopAlertModal()" class="px-2 sm:px-2.5 py-1 text-[11px] font-bold rounded border border-outline-variant bg-surface hover:bg-surface-container-high text-on-surface flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shadow-2xs min-h-[32px]" title="Configurar Alarme de Modo Manual / STOP Prolongado">
+        <span class="material-symbols-outlined text-[15px] text-amber-600 shrink-0">notifications_active</span>
+        <span class="hidden xs:inline">Alerta</span>
+        <span>MODO MANUAL</span>
+        <span id="genStopAlertBadge" class="text-[9px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-mono font-bold shrink-0">30m</span>
+    </button>
+    <button type="button" onclick="openUscaAlarmConfigModal()" class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors cursor-pointer" title="Configurar Alertas Individuais da USCA no Telegram">
+        <span class="material-symbols-outlined text-[19px]">tune</span>
+    </button>
+</div>
+</div>
+<div id="alarmsContainer" class="text-on-surface-variant font-body-md text-[13px] p-3 text-center bg-surface-bright border border-dashed border-outline-variant rounded">
+    Nenhum alarme ativo no momento. O sistema está operando normalmente.
+</div>
+</div>
+</div>
+</div>
+
+<!-- Registro de Acionamento & Auditoria de Eventos da USCA (Largura Completa) -->
+<div class="card p-3.5 sm:p-5 rounded-DEFAULT shadow-sm mt-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-outline-variant gap-3">
+<div class="flex items-start sm:items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-primary text-[22px] shrink-0 mt-0.5 sm:mt-0">history</span>
+<div class="min-w-0">
+<h2 class="font-headline-md text-[15px] sm:text-[18px] font-bold text-on-surface leading-tight">Registro de Acionamento &amp; Auditoria de Eventos</h2>
+<p class="text-[11px] sm:text-[12px] text-on-surface-variant mt-0.5 leading-normal">Histórico de partidas, paradas, transferências ATS, modos e alarmes com auditoria de operador</p>
+</div>
+</div>
+<div class="grid grid-cols-2 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0">
+<button id="btnOpenUscaCommentModal" onclick="openOperatorCommentModal('USCA')" type="button" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-[12px] font-bold rounded border border-indigo-500/40 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95 text-center" title="Registrar um comentário do operador e alertar o Telegram">
+<span class="material-symbols-outlined text-[16px] shrink-0">chat</span>
+<span class="xs:hidden">Comentário</span>
+<span class="hidden xs:inline whitespace-nowrap">Comentário do Operador</span>
+</button>
+<button id="btnExportUscaCsv" onclick="exportUscaHistoryCsv()" type="button" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-[12px] font-bold rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95 text-center" title="Baixar relatório completo em CSV compatível com Excel">
+<span class="material-symbols-outlined text-[16px] shrink-0">download</span>
+<span class="xs:hidden">Exportar</span>
+<span class="hidden xs:inline whitespace-nowrap">Exportar CSV</span>
+</button>
+</div>
+</div>
+
+<!-- Painel de Filtros e Busca -->
+<div class="bg-surface-container-low p-3 sm:p-4 rounded-lg border border-outline-variant mb-4">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 items-end">
+<div>
+<label for="uscaFilterEventType" class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Tipo / Categoria</label>
+<select id="uscaFilterEventType" onchange="applyUscaHistoryFilters()" class="w-full text-[12px] rounded border-outline-variant bg-surface text-on-surface py-1.5 px-2.5 focus:border-primary focus:ring-1 focus:ring-primary">
+<option value="ALL">Todos os Eventos</option>
+<option value="OPERATOR_COMMENT">💬 Comentários do Operador</option>
+<option value="CRITICAL_ALARMS">🚨 Alarmes Críticos / Desarmes</option>
+<option value="PUMP_ACTIONS">⚡ Partidas, Paradas &amp; ATS</option>
+<option value="MODES_MAINTENANCE">🔄 Modos de Operação &amp; Reset</option>
+<option value="GENSET_STARTED">🟢 Gerador Ligado (START)</option>
+<option value="GENSET_STOPPED">⚪ Gerador Desligado (STOP)</option>
+<option value="ATS_TRANSFERRED_GENSET">⚡ Carga no Gerador (CGR)</option>
+<option value="ATS_TRANSFERRED_MAINS">🏢 Carga na Rede (CRD)</option>
+<option value="USCA_SHUTDOWN">🛑 Desligamento / Shutdown</option>
+<option value="USCA_TRIP">⚠️ Desarme Elétrico / Trip</option>
+<option value="USCA_WARNING">🔔 Advertência Operacional</option>
+<option value="USCA_STOP_MODE_ALERT">🛑 Alerta: Modo STOP Prolongado</option>
+<option value="USCA_ALARM_CLEARED">✅ Alarme Normalizado / Limpo</option>
+<option value="USCA_MODE_AUTO">🔄 Modo Auto Definido</option>
+<option value="USCA_MODE_MANUAL">✋ Modo Manual Definido</option>
+<option value="USCA_START_COMMAND">⚡ Comando START Operador</option>
+<option value="USCA_STOP_COMMAND">🛑 Comando STOP Operador</option>
+<option value="USCA_RESET_ALARMS_ACTION">🔄 Reset de Alarmes</option>
+</select>
+</div>
+
+<div>
+<label for="uscaFilterStartDate" class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Data Inicial</label>
+<input type="date" id="uscaFilterStartDate" onchange="applyUscaHistoryFilters()" class="w-full text-[12px] rounded border-outline-variant bg-surface text-on-surface py-1 px-2 focus:border-primary focus:ring-1 focus:ring-primary">
+</div>
+
+<div>
+<label for="uscaFilterEndDate" class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Data Final</label>
+<input type="date" id="uscaFilterEndDate" onchange="applyUscaHistoryFilters()" class="w-full text-[12px] rounded border-outline-variant bg-surface text-on-surface py-1 px-2 focus:border-primary focus:ring-1 focus:ring-primary">
+</div>
+
+<div>
+<label for="uscaFilterSearch" class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Busca Texto</label>
+<div class="relative">
+<input type="text" id="uscaFilterSearch" onkeydown="if(event.key==='Enter') applyUscaHistoryFilters()" placeholder="Operador, alarme, chave..." class="w-full text-[12px] rounded border-outline-variant bg-surface text-on-surface py-1.5 pl-2.5 pr-8 focus:border-primary focus:ring-1 focus:ring-primary">
+<button onclick="applyUscaHistoryFilters()" type="button" class="absolute right-1 top-1 text-on-surface-variant hover:text-primary p-1">
+<span class="material-symbols-outlined text-[16px]">search</span>
+</button>
+</div>
+</div>
+</div>
+
+<!-- Filtros Rápidos de Data e Limpar -->
+<div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-outline-variant/60 text-[11px]">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="text-on-surface-variant font-medium mr-1 shrink-0">Atalhos:</span>
+<button onclick="setUscaDatePreset('today')" type="button" class="px-2 py-0.5 rounded bg-surface hover:bg-surface-container-high border border-outline-variant text-on-surface transition-colors cursor-pointer text-[11px]">Hoje</button>
+<button onclick="setUscaDatePreset('7days')" type="button" class="px-2 py-0.5 rounded bg-surface hover:bg-surface-container-high border border-outline-variant text-on-surface transition-colors cursor-pointer text-[11px]">Últimos 7 dias</button>
+<button onclick="setUscaDatePreset('30days')" type="button" class="px-2 py-0.5 rounded bg-surface hover:bg-surface-container-high border border-outline-variant text-on-surface transition-colors cursor-pointer text-[11px]">Últimos 30 dias</button>
+<button onclick="setUscaDatePreset('all')" type="button" class="px-2 py-0.5 rounded bg-surface hover:bg-surface-container-high border border-outline-variant text-on-surface transition-colors cursor-pointer text-[11px]">Todo o período</button>
+</div>
+<div class="flex items-center gap-2">
+<button onclick="clearUscaHistoryFilters()" type="button" class="text-on-surface-variant hover:text-error flex items-center gap-1 cursor-pointer transition-colors font-medium">
+<span class="material-symbols-outlined text-[14px]">restart_alt</span>
+<span>Limpar Filtros</span>
+</button>
+</div>
+</div>
+</div>
+
+<div class="overflow-x-auto rounded border border-outline-variant">
+<table class="w-full text-left text-sm font-body-md">
+<thead class="bg-surface-container-low text-on-surface-variant text-[11px] font-bold uppercase tracking-wider border-b border-outline-variant">
+<tr>
+<th class="py-2.5 px-3">Data / Hora</th>
+<th class="py-2.5 px-3">Componente / Circuito</th>
+<th class="py-2.5 px-3">Origem / Nó</th>
+<th class="py-2.5 px-3">Modo USCA</th>
+<th class="py-2.5 px-3">Operador / Autor</th>
+<th class="py-2.5 px-3">Status do Evento</th>
+</tr>
+</thead>
+<tbody id="uscaHistoryTableBody" class="divide-y divide-outline-variant font-data-md text-[13px]">
+<tr>
+<td colspan="6" class="py-4 text-center text-on-surface-variant font-body-md italic">Carregando histórico do gerador...</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<!-- Paginação -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4 pt-3 border-t border-outline-variant text-[12px] text-on-surface-variant">
+<div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 w-full sm:w-auto text-center sm:text-left">
+<span>Exibindo <b id="uscaHistoryRangeText" class="text-on-surface">0-0</b> de <b id="uscaHistoryTotalText" class="text-on-surface">0</b> registros</span>
+<span class="hidden xs:inline text-outline-variant">|</span>
+<div class="flex items-center gap-1">
+<label for="uscaPageSizeSelect" class="text-[11px]">Linhas por página:</label>
+<select id="uscaPageSizeSelect" onchange="changeUscaPageSize(this.value)" class="text-[12px] font-bold rounded border border-outline-variant bg-surface text-on-surface py-0.5 pl-2 pr-7 focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer">
+<option value="15">15</option>
+<option value="25" selected>25</option>
+<option value="50">50</option>
+<option value="100">100</option>
+</select>
+</div>
+</div>
+
+<div class="flex items-center justify-center gap-1 xs:gap-1.5 w-full sm:w-auto">
+<button id="btnUscaHistFirst" onclick="goToUscaHistoryPage(1)" type="button" class="p-1.5 rounded border border-outline-variant bg-surface hover:bg-surface-container-high text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-all" title="Primeira Página">
+<span class="material-symbols-outlined text-[16px]">first_page</span>
+</button>
+<button id="btnUscaHistPrev" onclick="goToUscaHistoryPage(uscaHistoryState.page - 1)" type="button" class="px-2.5 py-1 rounded border border-outline-variant bg-surface hover:bg-surface-container-high text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1 text-[11px] font-bold" title="Página Anterior">
+<span class="material-symbols-outlined text-[14px]">chevron_left</span>
+<span class="hidden xs:inline">Anterior</span>
+</button>
+
+<span class="px-2 py-1 text-[11px] xs:text-[12px] font-medium text-on-surface whitespace-nowrap">
+Página <b id="uscaHistoryCurrentPage">1</b> de <b id="uscaHistoryTotalPages">1</b>
+</span>
+
+<button id="btnUscaHistNext" onclick="goToUscaHistoryPage(uscaHistoryState.page + 1)" type="button" class="px-2.5 py-1 rounded border border-outline-variant bg-surface hover:bg-surface-container-high text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1 text-[11px] font-bold" title="Próxima Página">
+<span class="hidden xs:inline">Próxima</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</button>
+<button id="btnUscaHistLast" onclick="goToUscaHistoryPage(uscaHistoryState.totalPages)" type="button" class="p-1.5 rounded border border-outline-variant bg-surface hover:bg-surface-container-high text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-all" title="Última Página">
+<span class="material-symbols-outlined text-[16px]">last_page</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+
+<!-- Modal de Confirmação -->
+<div class="fixed inset-0 z-[100] flex items-center justify-center bg-surface-tint/50 hidden backdrop-blur-sm p-3 sm:p-4" id="confirmModal">
+<div class="bg-surface-container-lowest border border-outline-variant rounded shadow-lg p-4 sm:p-6 max-w-sm w-full mx-auto">
+<div class="flex items-center gap-3 mb-4 text-on-surface">
+<span class="material-symbols-outlined text-warning" style="font-variation-settings: 'FILL' 1; color: #574425;">warning</span>
+<h3 class="font-headline-md text-headline-md font-bold">Confirmar Ação</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6" id="confirmMessage">
+    Tem certeza de que deseja executar este comando?
+</p>
+<div class="flex flex-col-reverse xs:flex-row justify-end gap-2 xs:gap-3">
+<button class="w-full xs:w-auto px-4 py-2 border border-outline-variant rounded font-body-md text-body-md text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer text-center" onclick="closeConfirmModal()">
+    Cancelar
+</button>
+<button id="btnModalConfirm" class="w-full xs:w-auto px-4 py-2 bg-primary text-on-primary rounded font-body-md text-body-md font-bold hover:bg-on-primary-fixed transition-colors cursor-pointer text-center" onclick="executeAction()">
+    Executar Comando
+</button>
+</div>
+</div>
+</div>
+
+<!-- Modal de Acesso Negado -->
+<div class="fixed inset-0 z-[120] flex items-center justify-center bg-surface-tint/60 hidden backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200" id="accessDeniedModal" role="dialog" aria-modal="true" aria-labelledby="accessDeniedTitle">
+    <div class="bg-surface-container-lowest border border-error/30 rounded-xl shadow-2xl max-w-md w-full p-4 sm:p-6 mx-auto transition-all transform scale-100">
+        <div class="flex items-start gap-3.5 mb-4">
+            <div class="w-10 h-10 rounded-full bg-error/10 border border-error/20 flex items-center justify-center text-error shrink-0">
+                <span class="material-symbols-outlined text-[24px]">lock_person</span>
+            </div>
+            <div class="flex-1 min-w-0">
+                <h3 class="font-headline-md text-[16px] font-bold text-on-surface flex items-center gap-1.5" id="accessDeniedTitle">
+                    Acesso Negado
+                </h3>
+                <span class="inline-block text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 mt-1 rounded bg-error/15 text-error">
+                    Perfil Visualizador
+                </span>
+            </div>
+            <button onclick="closeAccessDeniedModal()" type="button" class="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container-high transition-colors cursor-pointer" title="Fechar">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <p class="text-[12px] sm:text-[13px] leading-relaxed text-on-surface-variant mb-6" id="accessDeniedMessage">
+            Seu perfil possui permissão apenas de visualização (leitura). A alteração de modos e acionamento de comandos é restrita a operadores e administradores.
+        </p>
+
+        <div class="flex justify-end pt-2 border-t border-outline-variant">
+            <button onclick="closeAccessDeniedModal()" type="button" class="w-full xs:w-auto px-5 py-2 bg-primary text-on-primary rounded font-body-md text-[13px] font-bold hover:bg-primary/90 transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95 cursor-pointer text-center">
+                <span>Entendido</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Configuração de Alarme de Modo MANUAL / STOP Prolongado -->
+<div class="fixed inset-0 z-[110] flex items-center justify-center bg-surface-tint/60 hidden backdrop-blur-sm p-3 sm:p-4 overflow-y-auto" id="genStopAlertModal">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl max-w-md w-full p-4 sm:p-6 my-auto transition-all flex flex-col animate-in fade-in zoom-in-95 duration-150">
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-3 border-b border-outline-variant mb-4 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[24px]">front_hand</span>
+                </div>
+                <div class="min-w-0">
+                    <h3 class="font-headline-md text-[15px] sm:text-[16px] font-bold text-on-surface leading-tight">Alerta de Modo Manual / STOP</h3>
+                    <p class="text-[11px] text-on-surface-variant">Proteção contra esquecimento fora do modo Automático</p>
+                </div>
+            </div>
+            <button onclick="closeGeneratorStopAlertModal()" type="button" class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-high transition-colors cursor-pointer shrink-0" title="Fechar">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <div class="space-y-3.5 mb-4">
+            <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-[11px] sm:text-[12px] flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-[18px] text-amber-700 shrink-0 mt-0.5">warning</span>
+                <span>Quando o gerador está no modo <strong>MANUAL ou STOP</strong>, ele fica desabilitado para assumir a carga automaticamente e <strong>não ligará sozinho</strong> caso falte energia da concessionária.</span>
+            </div>
+
+            <div class="border border-outline-variant rounded-xl p-3 sm:p-3.5 bg-surface-container-low space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <label for="genStopAlertEnabled" class="text-[12px] sm:text-[13px] font-bold text-on-surface block cursor-pointer">Ativar Alarme de Modo Manual</label>
+                        <span class="text-[10px] sm:text-[11px] text-on-surface-variant block">Notifica no Telegram e registra auditoria se esquecido</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" id="genStopAlertEnabled" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    </label>
+                </div>
+
+                <div class="pt-3 border-t border-outline-variant/60">
+                    <label for="genStopAlertThreshold" class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
+                        Tempo Máximo Fora do Automático
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <select id="genStopAlertThreshold" class="w-full text-[12px] sm:text-[13px] rounded-lg border-outline-variant bg-surface text-on-surface py-2 px-3 focus:border-primary focus:ring-1 focus:ring-primary font-bold cursor-pointer">
+                            <option value="5">5 minutos</option>
+                            <option value="10">10 minutos</option>
+                            <option value="15">15 minutos</option>
+                            <option value="30" selected>30 minutos (Recomendado)</option>
+                            <option value="45">45 minutos</option>
+                            <option value="60">1 hora (60 min)</option>
+                            <option value="120">2 horas (120 min)</option>
+                            <option value="240">4 horas (240 min)</option>
+                            <option value="480">8 horas (480 min)</option>
+                            <option value="1440">24 horas (1 dia)</option>
+                        </select>
+                    </div>
+                    <span class="text-[10px] sm:text-[11px] text-on-surface-variant mt-1.5 block">
+                        Se o gerador permanecer fora do modo AUTO por mais tempo que o limite definido, um alerta prioritário será enviado no Telegram com recomendação de retorno ao modo automático.
+                    </span>
+                </div>
+            </div>
+
+            <div id="genStopAlertStatusMsg" class="hidden text-[12px] p-2.5 rounded-lg"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex flex-col-reverse xs:flex-row items-stretch xs:items-center justify-between gap-2.5 pt-3 border-t border-outline-variant shrink-0">
+            <span class="text-[10px] sm:text-[11px] text-on-surface-variant text-center xs:text-left">Configuração Operacional</span>
+            <div class="flex items-center gap-2 justify-end w-full xs:w-auto">
+                <button onclick="closeGeneratorStopAlertModal()" type="button" class="flex-1 xs:flex-none px-3.5 py-1.5 text-[12px] font-bold border border-outline-variant rounded-lg text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer text-center">
+                    Cancelar
+                </button>
+                <button id="btnSaveGenStopAlert" onclick="saveGeneratorStopAlertSettingsUI()" type="button" class="flex-1 xs:flex-none px-4 py-1.5 text-[12px] font-bold rounded-lg bg-primary text-on-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm text-center">
+                    <span class="material-symbols-outlined text-[16px]">save</span>
+                    <span>Salvar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Configuração Individual dos Alarmes da USCA -->
+<div class="fixed inset-0 z-[110] flex items-center justify-center bg-surface-tint/60 hidden backdrop-blur-sm p-3 sm:p-4 overflow-y-auto" id="uscaAlarmConfigModal">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl max-w-2xl w-full p-3.5 sm:p-6 my-auto transition-all max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-3 border-b border-outline-variant mb-3 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[24px]">electric_meter</span>
+                </div>
+                <div class="min-w-0">
+                    <h3 class="font-headline-md text-[15px] sm:text-[16px] font-bold text-on-surface leading-tight">Configurar Alarmes da USCA</h3>
+                    <p class="text-[11px] text-on-surface-variant">Preferências individuais por usuário para notificações no Telegram</p>
+                </div>
+            </div>
+            <button onclick="closeUscaAlarmConfigModal()" type="button" class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-high transition-colors cursor-pointer shrink-0" title="Fechar">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <div class="space-y-3.5 mb-3 overflow-y-auto pr-1 flex-1">
+            <!-- Card de Vínculo com o Telegram (Idêntico ao do Configurações de Alertas) -->
+            <div class="p-3 sm:p-4 rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2 font-bold text-on-surface text-[13px] sm:text-[14px]">
+                        <svg class="w-5 h-5 text-[#229ED9]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.37.74-.56 2.92-1.27 4.86-2.11 5.83-2.52 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06-.01.19-.03.28z"/>
+                        </svg>
+                        <span>Telegram Pessoal</span>
+                    </div>
+                    <span id="uscaTgStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-outline-variant/30 text-on-surface-variant">Carregando...</span>
+                </div>
+
+                <div id="uscaTgUnlinkedBox" class="space-y-3">
+                    <p class="text-[11px] sm:text-[12px] text-on-surface-variant leading-relaxed">
+                        Receba notificações imediatas dos alarmes selecionados da USCA diretamente no seu Telegram.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btnGenUscaTgToken" onclick="generateTelegramPairingToken('btnGenUscaTgToken', 'uscaTgTokenResult', 'uscaPairingTokenDisplay', 'uscaPairingCmdDisplay', 'uscaBtnOpenBotLink')" class="w-full xs:w-auto px-3.5 py-2 text-[12px] font-bold rounded-lg bg-[#229ED9] text-white hover:bg-[#1b8bc2] transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95 cursor-pointer text-center">
+                            <span class="material-symbols-outlined text-[16px]">qr_code_2</span>
+                            <span>Gerar Código de Vinculação</span>
+                        </button>
+                    </div>
+                    <div id="uscaTgTokenResult" class="hidden p-3 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-[12px] space-y-2">
+                        <div class="font-bold text-sky-900 dark:text-sky-200">Seu código de pareamento:</div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="uscaPairingTokenDisplay" class="font-mono text-[18px] font-bold tracking-widest bg-white dark:bg-slate-900 px-3 py-1 rounded border border-sky-300 text-sky-600">------</span>
+                            <span class="text-[11px] text-on-surface-variant">(Válido por 15 min)</span>
+                        </div>
+                        <p class="text-[11px] text-on-surface-variant">
+                            Abra o bot no Telegram e envie: <code class="font-bold bg-surface px-1 py-0.5 rounded" id="uscaPairingCmdDisplay">/conectar ------</code>
+                        </p>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <a id="uscaBtnOpenBotLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-[#229ED9] hover:underline">
+                                <span>Abrir Bot no Telegram</span>
+                                <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                            </a>
+                            <button type="button" onclick="openUscaAlarmConfigModal()" class="text-[11px] font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer">
+                                <span class="material-symbols-outlined text-[14px]">sync</span>
+                                <span>Já conectei, atualizar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="uscaTgLinkedBox" class="hidden space-y-2.5">
+                    <div class="flex items-center justify-between text-[12px]">
+                        <span class="text-on-surface-variant">Chat vinculado:</span>
+                        <span id="uscaLinkedChatNameDisplay" class="font-bold text-on-surface font-mono">--</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-outline-variant/60">
+                        <span class="text-[11px] text-on-surface-variant">Deseja remover o vínculo?</span>
+                        <button type="button" onclick="unlinkUscaUserTelegram()" class="px-2.5 py-1 text-[11px] font-bold text-error border border-error/30 hover:bg-error-container/20 rounded transition-colors cursor-pointer">
+                            Desvincular
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Abas por Categoria (Eventos, Paradas, Desarmes, Avisos) -->
+            <div class="flex items-center justify-between gap-2 p-1.5 bg-surface-container-low rounded-xl border border-outline-variant">
+                <div class="grid grid-cols-2 xs:flex xs:flex-wrap items-center gap-1 w-full sm:w-auto">
+                    <button type="button" id="tabUscaEvent" onclick="setUscaAlarmCategoryTab('EVENT')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] xs:text-[11px] font-bold transition-all flex items-center justify-center gap-1 bg-primary text-on-primary shadow-sm cursor-pointer text-center">
+                        <span>🔄 Liga/Desliga & QTA</span>
+                    </button>
+                    <button type="button" id="tabUscaShutdown" onclick="setUscaAlarmCategoryTab('SHUTDOWN')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] xs:text-[11px] font-bold transition-all flex items-center justify-center gap-1 text-on-surface-variant hover:bg-surface hover:text-on-surface cursor-pointer text-center">
+                        <span>🛑 Paradas</span>
+                    </button>
+                    <button type="button" id="tabUscaTrip" onclick="setUscaAlarmCategoryTab('TRIP')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] xs:text-[11px] font-bold transition-all flex items-center justify-center gap-1 text-on-surface-variant hover:bg-surface hover:text-on-surface cursor-pointer text-center">
+                        <span>⚠️ Desarmes</span>
+                    </button>
+                    <button type="button" id="tabUscaWarning" onclick="setUscaAlarmCategoryTab('WARNING')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] xs:text-[11px] font-bold transition-all flex items-center justify-center gap-1 text-on-surface-variant hover:bg-surface hover:text-on-surface cursor-pointer text-center">
+                        <span>🔔 Avisos</span>
+                    </button>
+                </div>
+                <!-- Ações em Lote para a Categoria Ativa -->
+                <div class="hidden sm:flex items-center gap-1 text-[10px] font-bold shrink-0">
+                    <button type="button" onclick="toggleAllUscaCurrentCategory(true)" class="px-2 py-1 rounded border border-outline-variant bg-surface hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 transition-colors cursor-pointer text-emerald-700">
+                        Ativar Todos
+                    </button>
+                    <button type="button" onclick="toggleAllUscaCurrentCategory(false)" class="px-2 py-1 rounded border border-outline-variant bg-surface hover:bg-rose-50 hover:text-rose-800 hover:border-rose-300 transition-colors cursor-pointer text-rose-700">
+                        Desativar Todos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Botões em lote no mobile -->
+            <div class="sm:hidden flex items-center justify-end gap-1.5 text-[10px] font-bold">
+                <button type="button" onclick="toggleAllUscaCurrentCategory(true)" class="px-2.5 py-1 rounded border border-outline-variant bg-surface text-emerald-700">
+                    Ativar Todos
+                </button>
+                <button type="button" onclick="toggleAllUscaCurrentCategory(false)" class="px-2.5 py-1 rounded border border-outline-variant bg-surface text-rose-700">
+                    Desativar Todos
+                </button>
+            </div>
+
+            <!-- Lista de Alarmes da Categoria -->
+            <div class="p-2.5 sm:p-3 rounded-xl border border-outline-variant bg-surface-container-low">
+                <div id="uscaAlarmCardsContainer" class="space-y-2">
+                    <!-- Gerado dinamicamente via JS -->
+                </div>
+            </div>
+
+            <div class="text-[11px] text-on-surface-variant bg-surface-container-low p-2.5 rounded-lg border border-outline-variant flex items-start gap-2">
+                <span class="material-symbols-outlined text-[16px] text-blue-600 shrink-0 mt-0.5">info</span>
+                <span>Os alarmes desmarcados não enviarão mensagens nem alertas sonoros no seu Telegram pessoal. Os alarmes continuam operando e sendo registrados normalmente na supervisão central e no painel web.</span>
+            </div>
+
+            <div id="uscaAlarmModalStatusMsg" class="hidden text-[12px] p-2.5 rounded-lg"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex flex-col-reverse xs:flex-row items-stretch xs:items-center justify-between gap-2.5 pt-3 border-t border-outline-variant shrink-0">
+            <span class="text-[10px] sm:text-[11px] text-on-surface-variant font-medium flex items-center justify-center xs:justify-start gap-1">
+                <span class="material-symbols-outlined text-[14px] text-[#229ED9]">send</span>
+                <span>Notificações Pessoais da USCA</span>
+            </span>
+            <div class="flex items-center gap-2 w-full xs:w-auto justify-end">
+                <button onclick="closeUscaAlarmConfigModal()" type="button" class="flex-1 xs:flex-none px-3.5 py-1.5 sm:px-4 sm:py-2 text-[12px] font-bold border border-outline-variant rounded-lg text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer text-center">
+                    Cancelar
+                </button>
+                <button id="btnSaveUscaAlarmConfig" onclick="saveUscaAlarmConfig()" type="button" class="flex-1 xs:flex-none px-4 py-1.5 sm:py-2 text-[12px] font-bold rounded-lg bg-primary text-on-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50 text-center">
+                    <span class="material-symbols-outlined text-[16px]">save</span>
+                    <span>Salvar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let pendingAction = null;
+    let latestUscaState = null;
+
+    function isUserViewer() {
+        try {
+            const storedUser = localStorage.getItem('loggedUser');
+            if (storedUser) {
+                const parsed = JSON.parse(storedUser);
+                return parsed.role === 'viewer';
+            }
+        } catch (_) {}
+        return false;
+    }
+
+    function getLoggedUserName() {
+        try {
+            const storedUser = localStorage.getItem('loggedUser');
+            if (storedUser) {
+                const parsed = JSON.parse(storedUser);
+                return parsed.name || parsed.username || parsed.email || 'Operador Web';
+            }
+        } catch (_) {}
+        return 'Operador Web';
+    }
+
+    function applyViewerRestrictionsUI() {
+        if (!isUserViewer()) return;
+
+        // 1. Exibe banner de somente leitura
+        const banner = document.getElementById('viewerReadOnlyBanner');
+        if (banner) banner.classList.remove('hidden');
+
+        // 2. Desabilita painel de controle de operação da USCA
+        const panel = document.getElementById('generatorControlPanel');
+        if (panel) {
+            panel.classList.add('pointer-events-none', 'opacity-50', 'cursor-not-allowed');
+            panel.setAttribute('title', 'Desabilitado: Perfil Visualizador (Apenas Leitura)');
+        }
+    }
+
+    function showAccessDeniedModal(message) {
+        const modal = document.getElementById('accessDeniedModal');
+        const msgEl = document.getElementById('accessDeniedMessage');
+        if (msgEl && message) {
+            msgEl.textContent = message;
+        }
+        if (modal) {
+            modal.classList.remove('hidden');
+        }
+    }
+
+    function closeAccessDeniedModal() {
+        const modal = document.getElementById('accessDeniedModal');
+        if (modal) {
+            modal.classList.add('hidden');
+        }
+    }
+
+    function showToast(msg, type = 'info') {
+        const toast = document.getElementById('toastNotification');
+        const msgEl = document.getElementById('toastMessage');
+        const iconEl = document.getElementById('toastIcon');
+        if (!toast || !msgEl) return;
+
+        msgEl.textContent = msg;
+        if (type === 'success') {
+            toast.className = 'fixed bottom-6 right-6 z-[150] max-w-md px-4 py-3 rounded-lg shadow-xl text-[13px] font-bold flex items-center gap-3 bg-emerald-700 text-white animate-in slide-in-from-bottom duration-200';
+            if (iconEl) iconEl.textContent = 'check_circle';
+        } else if (type === 'error') {
+            toast.className = 'fixed bottom-6 right-6 z-[150] max-w-md px-4 py-3 rounded-lg shadow-xl text-[13px] font-bold flex items-center gap-3 bg-red-700 text-white animate-in slide-in-from-bottom duration-200';
+            if (iconEl) iconEl.textContent = 'error';
+        } else {
+            toast.className = 'fixed bottom-6 right-6 z-[150] max-w-md px-4 py-3 rounded-lg shadow-xl text-[13px] font-bold flex items-center gap-3 bg-primary text-on-primary animate-in slide-in-from-bottom duration-200';
+            if (iconEl) iconEl.textContent = 'info';
+        }
+        toast.classList.remove('hidden');
+
+        setTimeout(() => {
+            toast.classList.add('hidden');
+        }, 4000);
+    }
+
+    function confirmAction(actionDetails, btnElement, actionType, actionValue) {
+        if (isUserViewer()) {
+            showAccessDeniedModal('Seu perfil possui permissão apenas de visualização (leitura). A alteração de modos e acionamento de comandos é restrita a operadores e administradores.');
+            return;
+        }
+
+        let userRole = '';
+        try { userRole = JSON.parse(localStorage.getItem('loggedUser') || '{}').role || ''; } catch(_) {}
+        if (userRole === 'operator_pump') {
+            showAccessDeniedModal('Seu perfil possui permissão restrita a Bombas e Reservatórios (CLP). Comandos para o Grupo Gerador (USCA) não são permitidos.');
+            return;
+        }
+
+        if (btnElement && (btnElement.classList.contains('pointer-events-none') || btnElement.closest('.pointer-events-none'))) {
+            return;
+        }
+        const userDropdown = document.getElementById('userDropdown');
+        if (userDropdown) userDropdown.classList.add('hidden');
+
+        pendingAction = {
+            btnElement: btnElement || null,
+            actionType: actionType,
+            actionValue: actionValue,
+            details: actionDetails
+        };
+        const modal = document.getElementById('confirmModal');
+        const message = document.getElementById('confirmMessage');
+        message.textContent = `Por favor, confirme a execução do comando: [${actionDetails}]`;
+        modal.classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+        const modal = document.getElementById('confirmModal');
+        if (modal) modal.classList.add('hidden');
+        pendingAction = null;
+    }
+
+    async function executeAction() {
+        if (isUserViewer()) {
+            closeConfirmModal();
+            showAccessDeniedModal('Seu perfil possui permissão apenas de visualização (leitura). A alteração de modos e acionamento de comandos é restrita a operadores e administradores.');
+            return;
+        }
+
+        if (!pendingAction) {
+            closeConfirmModal();
+            return;
+        }
+
+        const { details, actionValue, btnElement } = pendingAction;
+        closeConfirmModal();
+
+        try {
+            if (btnElement) {
+                btnElement.classList.add('opacity-50', 'pointer-events-none');
+            }
+            const operatorName = getLoggedUserName();
+            const res = await fetch('/api/v1/commands/execute', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({
+                    nodeId: 'usca',
+                    command: actionValue,
+                    operatorName: operatorName,
+                    confirmation: true
+                })
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                showToast(`Falha no comando [${details}]: ${data.message || data.error || 'Erro no servidor'}`, 'error');
+            } else {
+                showToast(`Comando [${details}] enviado com sucesso!`, 'success');
+            }
+        } catch (err) {
+            showToast(`Erro de conexão ao enviar comando [${details}]`, 'error');
+        } finally {
+            if (btnElement) {
+                btnElement.classList.remove('opacity-50', 'pointer-events-none');
+            }
+        }
+    }
+
+    // =========================================================================
+    // ATUALIZAÇÃO REATIVA DE TELEMETRIA EM TEMPO REAL
+    // =========================================================================
+    function handleTelemetryUpdate(data) {
+        if (!data) return;
+
+        const health = data.systemHealth?.usca;
+        const telemetry = data.telemetry?.usca;
+
+        // 1. Atualizar Saúde e Conexão da USCA
+        const connDot = document.getElementById('uscaConnectionDot');
+        const connText = document.getElementById('uscaConnectionText');
+        const isConnected = Boolean(health?.connected);
+
+        if (connDot && connText) {
+            if (isConnected) {
+                connDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse';
+                connText.textContent = `USCA CONECTADA (${health.rttMs || 0}ms)`;
+            } else {
+                connDot.className = 'w-2.5 h-2.5 rounded-full bg-red-600 animate-ping';
+                connText.textContent = 'USCA DESCONECTADA';
+            }
+        }
+
+        if (!telemetry) return;
+        latestUscaState = telemetry;
+
+        // 2. Modo Operacional
+        const modeDot = document.getElementById('uscaModeDot');
+        const modeText = document.getElementById('uscaModeText');
+        const modeBadge = document.getElementById('uscaModeBadge');
+        const btnOff = document.getElementById('btnModeOff');
+        const btnManual = document.getElementById('btnModeManual');
+        const btnAuto = document.getElementById('btnModeAuto');
+        const btnStart = document.getElementById('btnStart');
+
+        // Reset classes de botões de modo
+        [btnOff, btnManual, btnAuto].forEach(b => {
+            if (b) {
+                b.className = 'bg-surface-container hover:bg-surface-container-high border border-outline-variant py-2.5 font-body-md text-[12px] sm:text-[13px] font-bold rounded transition-colors text-on-surface-variant cursor-pointer';
+            }
+        });
+
+        const activeModeClass = 'bg-primary text-on-primary border border-primary py-2.5 font-body-md text-[12px] sm:text-[13px] font-bold rounded transition-colors shadow-sm cursor-pointer';
+
+        if (telemetry.operatingMode === 'AUTO') {
+            if (modeDot) modeDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse';
+            if (modeText) modeText.textContent = 'MODO AUTOMÁTICO';
+            if (btnAuto) btnAuto.className = activeModeClass;
+            if (btnStart) {
+                btnStart.classList.add('opacity-50', 'cursor-not-allowed');
+                btnStart.setAttribute('disabled', 'true');
+            }
+        } else if (telemetry.operatingMode === 'MANUAL') {
+            if (modeDot) modeDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
+            if (modeText) modeText.textContent = 'MODO MANUAL';
+            if (btnManual) btnManual.className = activeModeClass;
+            if (btnStart) {
+                btnStart.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnStart.removeAttribute('disabled');
+            }
+        } else if (telemetry.operatingMode === 'STOP') {
+            if (modeDot) modeDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+            if (modeText) modeText.textContent = 'MODO PARADO / OFF';
+            if (btnOff) btnOff.className = activeModeClass;
+            if (btnStart) {
+                btnStart.classList.add('opacity-50', 'cursor-not-allowed');
+                btnStart.setAttribute('disabled', 'true');
+            }
+        } else if (telemetry.operatingMode === 'TEST') {
+            if (modeDot) modeDot.className = 'w-2.5 h-2.5 rounded-full bg-purple-600 animate-pulse';
+            if (modeText) modeText.textContent = 'MODO TESTE';
+        } else {
+            if (modeDot) modeDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+            if (modeText) modeText.textContent = 'MODO NÃO DETECTADO';
+        }
+
+        // 3. Topologia QTA (Chaves ATS e Tensões)
+        const crdClosed = Boolean(telemetry.ats?.crdClosed);
+        const cgrClosed = Boolean(telemetry.ats?.cgrClosed);
+
+        // Atualização dos botões de controle de transferência manual ATS
+        const btnTransferMains = document.getElementById('btnTransferMains');
+        const btnTransferGenset = document.getElementById('btnTransferGenset');
+        const dotCrd = document.getElementById('btnCrdStatusDot');
+        const dotCgr = document.getElementById('btnCgrStatusDot');
+        const qtaNotice = document.getElementById('qtaModeNotice');
+
+        const isManualMode = telemetry.operatingMode === 'MANUAL';
+        if (qtaNotice) {
+            qtaNotice.textContent = isManualMode ? 'Operação Manual Liberada' : '(Requer Modo Manual)';
+            qtaNotice.className = isManualMode ? 'text-[10px] text-emerald-700 font-bold' : 'text-[10px] text-amber-700 font-medium';
+        }
+
+        if (btnTransferMains) {
+            if (isManualMode) {
+                btnTransferMains.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnTransferMains.removeAttribute('disabled');
+            } else {
+                btnTransferMains.classList.add('opacity-50', 'cursor-not-allowed');
+                btnTransferMains.setAttribute('disabled', 'true');
+            }
+            if (crdClosed) {
+                btnTransferMains.classList.add('border-blue-600', 'bg-blue-50/50');
+            } else {
+                btnTransferMains.classList.remove('border-blue-600', 'bg-blue-50/50');
+            }
+        }
+        if (dotCrd) {
+            dotCrd.className = crdClosed ? 'w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse' : 'w-2 h-2 rounded-full bg-slate-300';
+        }
+
+        if (btnTransferGenset) {
+            if (isManualMode) {
+                btnTransferGenset.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnTransferGenset.removeAttribute('disabled');
+            } else {
+                btnTransferGenset.classList.add('opacity-50', 'cursor-not-allowed');
+                btnTransferGenset.setAttribute('disabled', 'true');
+            }
+            if (cgrClosed) {
+                btnTransferGenset.classList.add('border-amber-600', 'bg-amber-50/50');
+            } else {
+                btnTransferGenset.classList.remove('border-amber-600', 'bg-amber-50/50');
+            }
+        }
+        if (dotCgr) {
+            dotCgr.className = cgrClosed ? 'w-2.5 h-2.5 rounded-full bg-amber-600 animate-pulse' : 'w-2 h-2 rounded-full bg-slate-300';
+        }
+
+        const crdLine = document.getElementById('qtaCrdLine');
+        const crdBadge = document.getElementById('qtaCrdBadge');
+        if (crdLine && crdBadge) {
+            if (crdClosed) {
+                crdLine.className = 'flex-1 min-w-[28px] sm:min-w-[50px] max-w-[65px] h-1 bg-emerald-600 relative transition-colors mx-0.5';
+                crdBadge.className = 'absolute -top-3 left-1/2 transform -translate-x-1/2 px-1 py-0.5 border border-emerald-600 sm:border-2 bg-white text-[7.5px] sm:text-[9px] font-bold text-emerald-700 rounded whitespace-nowrap transition-all';
+                crdBadge.textContent = 'CRD FECHADO';
+            } else {
+                crdLine.className = 'flex-1 min-w-[28px] sm:min-w-[50px] max-w-[65px] h-1 bg-outline relative transition-colors mx-0.5';
+                crdBadge.className = 'absolute -top-3 left-1/2 transform -translate-x-1/2 px-1 py-0.5 border border-outline sm:border-2 bg-white text-[7.5px] sm:text-[9px] font-bold text-outline rounded whitespace-nowrap transition-all';
+                crdBadge.textContent = 'CRD ABERTO';
+            }
+        }
+
+        const cgrLine = document.getElementById('qtaCgrLine');
+        const cgrBadge = document.getElementById('qtaCgrBadge');
+        if (cgrLine && cgrBadge) {
+            if (cgrClosed) {
+                cgrLine.className = 'flex-1 min-w-[28px] sm:min-w-[50px] max-w-[65px] h-1 bg-emerald-600 relative transition-colors mx-0.5';
+                cgrBadge.className = 'absolute -top-3 left-1/2 transform -translate-x-1/2 px-1 py-0.5 border border-emerald-600 sm:border-2 bg-white text-[7.5px] sm:text-[9px] font-bold text-emerald-700 rounded whitespace-nowrap transition-all';
+                cgrBadge.textContent = 'CGR FECHADO';
+            } else {
+                cgrLine.className = 'flex-1 min-w-[28px] sm:min-w-[50px] max-w-[65px] h-1 bg-outline relative transition-colors mx-0.5';
+                cgrBadge.className = 'absolute -top-3 left-1/2 transform -translate-x-1/2 px-1 py-0.5 border border-outline sm:border-2 bg-white text-[7.5px] sm:text-[9px] font-bold text-outline rounded whitespace-nowrap transition-all';
+                cgrBadge.textContent = 'CGR ABERTO';
+            }
+        }
+
+        // Tensão QTA Rede
+        const qtaMainsV = document.getElementById('qtaMainsVoltage');
+        const mainsVab = telemetry.mains?.voltageLine?.vab || 0;
+        const mainsVan = telemetry.mains?.voltagePhase?.van || 0;
+        const displayMainsV = mainsVab > 0 ? mainsVab : (mainsVan > 0 ? Math.round(mainsVan * 1.732) : 0);
+        if (qtaMainsV) qtaMainsV.textContent = `${displayMainsV}V`;
+
+        // Tensão QTA Gerador
+        const qtaGensetV = document.getElementById('qtaGensetVoltage');
+        const gensetVab = telemetry.genset?.voltageLine?.vab || 0;
+        const gensetVan = telemetry.genset?.voltagePhase?.van || 0;
+        const displayGensetV = gensetVab > 0 ? gensetVab : (gensetVan > 0 ? Math.round(gensetVan * 1.732) : 0);
+        if (qtaGensetV) qtaGensetV.textContent = `${displayGensetV}V`;
+
+        // Animação e Opacidade do Bloco Gerador
+        const gensetBlock = document.getElementById('qtaGensetBlock');
+        const gensetIcon = document.getElementById('qtaGensetIcon');
+        const isGensetRunning = (telemetry.engine?.rpm || 0) > 300 || displayGensetV > 50;
+
+        // Fallback dinâmico: se analytics ainda não tiver ciclo carregado, atualiza o badge com a telemetria ao vivo
+        if (!cachedGenAnalytics) {
+            const statusBadge = document.getElementById('genAnalyticsStatusBadge');
+            const curDescEl = document.getElementById('genCurrentStateDesc');
+            if (statusBadge) {
+                if (isGensetRunning) {
+                    statusBadge.textContent = 'MOTOR EM OPERAÇÃO';
+                    statusBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pulse';
+                } else {
+                    statusBadge.textContent = '';
+                    statusBadge.className = 'hidden';
+                }
+            }
+            if (curDescEl) {
+                curDescEl.textContent = isGensetRunning
+                    ? 'Rodando continuamente agora'
+                    : 'Desligado / Em repouso agora';
+            }
+        }
+        if (gensetBlock && gensetIcon) {
+            if (isGensetRunning) {
+                gensetBlock.classList.remove('opacity-60');
+                gensetIcon.className = 'material-symbols-outlined text-[36px] sm:text-[40px] text-emerald-600 spin-slow';
+            } else {
+                gensetBlock.classList.add('opacity-60');
+                gensetIcon.className = 'material-symbols-outlined text-[36px] sm:text-[40px] text-outline';
+            }
+        }
+
+        // Potência da Carga na Topologia
+        const qtaLoadPower = document.getElementById('qtaLoadPower');
+        if (qtaLoadPower) {
+            qtaLoadPower.textContent = `${telemetry.genset?.powerActiveKw || 0} kW`;
+        }
+
+        // 4. Medições Elétricas da Rede
+        const m1 = document.getElementById('mainsV1');
+        const m2 = document.getElementById('mainsV2');
+        const m3 = document.getElementById('mainsV3');
+        const mFreq = document.getElementById('mainsFreq');
+
+        if (m1) m1.textContent = `${telemetry.mains?.voltagePhase?.van || 0}V`;
+        if (m2) m2.textContent = `${telemetry.mains?.voltagePhase?.vbn || 0}V`;
+        if (m3) m3.textContent = `${telemetry.mains?.voltagePhase?.vcn || 0}V`;
+        if (mFreq) mFreq.textContent = `Frequência: ${(telemetry.mains?.frequency || 0).toFixed(1)} Hz`;
+
+        // 5. Medições Elétricas do Gerador
+        const g1 = document.getElementById('gensetV1');
+        const g2 = document.getElementById('gensetV2');
+        const g3 = document.getElementById('gensetV3');
+        const gFreq = document.getElementById('gensetFreq');
+
+        if (g1) g1.textContent = `${telemetry.genset?.voltagePhase?.van || 0}V`;
+        if (g2) g2.textContent = `${telemetry.genset?.voltagePhase?.vbn || 0}V`;
+        if (g3) g3.textContent = `${telemetry.genset?.voltagePhase?.vcn || 0}V`;
+        if (gFreq) gFreq.textContent = `Frequência: ${(telemetry.genset?.frequency || 0).toFixed(1)} Hz`;
+
+        // Card do Gerador - Destacar se estiver ativo
+        const gensetCard = document.getElementById('gensetCardBlock');
+        if (gensetCard) {
+            if (isGensetRunning) {
+                gensetCard.classList.remove('opacity-80', 'bg-surface-container-low');
+                gensetCard.classList.add('bg-surface-container-lowest', 'border-emerald-600');
+            } else {
+                gensetCard.classList.add('opacity-80', 'bg-surface-container-low');
+                gensetCard.classList.remove('bg-surface-container-lowest', 'border-emerald-600');
+            }
+        }
+
+        // 6. Correntes e Potências
+        const c1 = document.getElementById('loadCurrentL1');
+        const c2 = document.getElementById('loadCurrentL2');
+        const c3 = document.getElementById('loadCurrentL3');
+        const pKw = document.getElementById('loadPowerKw');
+        const pKva = document.getElementById('loadPowerKva');
+        const pFp = document.getElementById('loadPowerFactor');
+
+        if (c1) c1.textContent = `${(telemetry.genset?.current?.ia || 0).toFixed(1)}A`;
+        if (c2) c2.textContent = `${(telemetry.genset?.current?.ib || 0).toFixed(1)}A`;
+        if (c3) c3.textContent = `${(telemetry.genset?.current?.ic || 0).toFixed(1)}A`;
+        if (pKw) pKw.textContent = `${telemetry.genset?.powerActiveKw || 0} kW`;
+        if (pKva) pKva.textContent = `${telemetry.genset?.powerApparentKva || 0} kVA`;
+        if (pFp) pFp.textContent = `Fator Potência (FP): ${(telemetry.genset?.powerFactor || 1.0).toFixed(2)}`;
+
+        // Percentual de Uso de Carga / Potência e Energia Acumulada
+        const loadPercentEl = document.getElementById('loadPowerPercentText');
+        const loadProgressEl = document.getElementById('loadPowerProgressBar');
+        const loadNominalEl = document.getElementById('loadNominalKwVal');
+        const loadEnergyValEl = document.getElementById('loadEnergyKwhVal');
+
+        const activeKw = telemetry.genset?.powerActiveKw || 0;
+        const nominalKw = telemetry.genset?.nominalPowerKw || 276;
+        const powerPct = telemetry.genset?.powerPercent !== undefined
+            ? telemetry.genset.powerPercent
+            : (nominalKw > 0 ? Math.round(Math.min(100, Math.max(0, (activeKw / nominalKw) * 100)) * 10) / 10 : 0);
+
+        if (loadNominalEl) loadNominalEl.textContent = nominalKw;
+        if (loadPercentEl) loadPercentEl.textContent = `${powerPct.toFixed(1)}%`;
+        if (loadProgressEl) {
+            loadProgressEl.style.width = `${Math.min(100, powerPct)}%`;
+            if (powerPct > 90) {
+                loadProgressEl.className = 'h-full bg-red-600 rounded-full transition-all duration-500';
+            } else if (powerPct > 75) {
+                loadProgressEl.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
+            } else {
+                loadProgressEl.className = 'h-full bg-emerald-600 rounded-full transition-all duration-500';
+            }
+        }
+        if (loadEnergyValEl) {
+            loadEnergyValEl.textContent = telemetry.genset?.energyKwh !== undefined
+                ? telemetry.genset.energyKwh.toLocaleString('pt-BR')
+                : '--';
+        }
+
+        // Atualização em Tempo Real das Métricas de Pico do Ciclo e Histórico
+        updateLivePowerMetrics(activeKw, powerPct, isGensetRunning);
+
+        // 7. Parâmetros Mecânicos do Motor
+        const pOil = document.getElementById('engineOilPressure');
+        const pTemp = document.getElementById('engineCoolantTemp');
+        const pRpm = document.getElementById('engineRpm');
+        const pBat = document.getElementById('engineBatteryVolt');
+        const pFuel = document.getElementById('engineFuelLevel');
+        const pHour = document.getElementById('engineHourmeter');
+
+        if (pOil) pOil.textContent = (telemetry.engine?.oilPressureKpa || 0).toFixed(1);
+        if (pTemp) pTemp.textContent = `${telemetry.engine?.coolantTempC || 0}`;
+        if (pRpm) pRpm.textContent = `${telemetry.engine?.rpm || 0}`;
+        if (pBat) pBat.textContent = `${(telemetry.engine?.batteryVoltage || 0).toFixed(1)}`;
+        if (pFuel) pFuel.textContent = `${telemetry.engine?.fuelLevelPercent || 0}%`;
+        if (pHour) pHour.textContent = `${(telemetry.engine?.hourmeterHours || 0).toFixed(1)}`;
+
+        // 8. Alarmes
+        const alarmsCard = document.getElementById('alarmsCard');
+        const alarmBadge = document.getElementById('alarmCountBadge');
+        const alarmsContainer = document.getElementById('alarmsContainer');
+
+        const allAlarms = [
+            ...(telemetry.alarms?.shutdowns || []).map(a => ({ text: a, type: 'shutdown' })),
+            ...(telemetry.alarms?.trips || []).map(a => ({ text: a, type: 'trip' })),
+            ...(telemetry.alarms?.warnings || []).map(a => ({ text: a, type: 'warning' }))
+        ];
+
+        if (alarmBadge && alarmsContainer && alarmsCard) {
+            if (allAlarms.length === 0) {
+                alarmBadge.className = 'bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-xs';
+                alarmBadge.textContent = '0 Alarmes';
+                alarmsCard.className = 'card p-4 rounded-DEFAULT border-l-4 border-l-emerald-600 shadow-sm transition-all';
+                alarmsContainer.className = 'text-on-surface-variant font-body-md text-[13px] p-3 text-center bg-surface-bright border border-dashed border-outline-variant rounded';
+                alarmsContainer.innerHTML = 'Nenhum alarme ativo no momento. O sistema está operando normalmente.';
+            } else {
+                const hasShutdown = allAlarms.some(a => a.type === 'shutdown' || a.type === 'trip');
+                alarmBadge.className = hasShutdown ? 'bg-red-100 text-red-800 font-bold px-2 py-0.5 rounded text-xs' : 'bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-xs';
+                alarmBadge.textContent = `${allAlarms.length} Alarme${allAlarms.length > 1 ? 's' : ''}`;
+                alarmsCard.className = hasShutdown ? 'card p-4 rounded-DEFAULT border-l-4 border-l-red-600 shadow-sm transition-all' : 'card p-4 rounded-DEFAULT border-l-4 border-l-amber-500 shadow-sm transition-all';
+                
+                alarmsContainer.className = 'space-y-2';
+                alarmsContainer.innerHTML = allAlarms.map(a => {
+                    const isSevere = a.type === 'shutdown' || a.type === 'trip';
+                    const bgClass = isSevere ? 'bg-red-50 border-red-200 text-red-800' : 'bg-amber-50 border-amber-200 text-amber-800';
+                    const iconName = isSevere ? 'error' : 'warning';
+                    return `
+                    <div class="flex items-center gap-2 p-2.5 rounded border text-[13px] font-bold ${bgClass}">
+                        <span class="material-symbols-outlined text-[18px]">${iconName}</span>
+                        <span>${a.text}</span>
+                    </div>`;
+                }).join('');
+            }
+        }
+    }
+
+    // =========================================================================
+    // ESTATÍSTICAS DE PICO E MÉDIA DE POTÊNCIA DO GERADOR
+    // =========================================================================
+    let cachedPowerStats = null;
+
+    async function loadGeneratorPowerStats() {
+        try {
+            const res = await fetch('/api/v1/history/generator/power-stats');
+            const data = await res.json();
+            if (data.success && data.powerStats) {
+                cachedPowerStats = data.powerStats;
+                renderGeneratorPowerStats(data.powerStats);
+            }
+        } catch (_) {}
+    }
+
+    function renderGeneratorPowerStats(stats) {
+        if (!stats) return;
+        const peakAllEl = document.getElementById('loadPeakAllTimeKw');
+        const peakAllPctEl = document.getElementById('loadPeakAllTimePct');
+        const peakAllTimeEl = document.getElementById('loadPeakAllTimeTime');
+
+        const peakCycEl = document.getElementById('loadPeakCycleKw');
+        const peakCycPctEl = document.getElementById('loadPeakCyclePct');
+        const peakCycTimeEl = document.getElementById('loadPeakCycleTime');
+
+        const avgEl = document.getElementById('loadAvgKw');
+        const avgPctEl = document.getElementById('loadAvgPct');
+        const avgSamplesEl = document.getElementById('loadAvgSamples');
+
+        if (peakAllEl) peakAllEl.textContent = `${(stats.allTimePeakKw || 0).toFixed(1)} kW`;
+        if (peakAllPctEl) peakAllPctEl.textContent = `(${(stats.allTimePeakPercent || 0).toFixed(1)}%)`;
+        if (peakAllTimeEl) {
+            peakAllTimeEl.textContent = stats.allTimePeakTimestamp
+                ? new Date(stats.allTimePeakTimestamp).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+                : 'Nenhum registro ainda';
+        }
+
+        if (peakCycEl) peakCycEl.textContent = `${(stats.currentCyclePeakKw || 0).toFixed(1)} kW`;
+        if (peakCycPctEl) peakCycPctEl.textContent = `(${(stats.currentCyclePeakPercent || 0).toFixed(1)}%)`;
+        if (peakCycTimeEl) {
+            peakCycTimeEl.textContent = stats.currentCyclePeakTimestamp
+                ? new Date(stats.currentCyclePeakTimestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                : 'Aguardando operação';
+        }
+
+        if (avgEl) avgEl.textContent = `${(stats.overallAvgKw || 0).toFixed(1)} kW`;
+        if (avgPctEl) avgPctEl.textContent = `(${(stats.overallAvgPercent || 0).toFixed(1)}%)`;
+        if (avgSamplesEl) {
+            avgSamplesEl.textContent = stats.totalSamples > 0
+                ? `${stats.totalSamples} aferições acumuladas`
+                : 'Sem carga acumulada';
+        }
+    }
+
+    function updateLivePowerMetrics(activeKw, powerPct, isRunning) {
+        if (!cachedPowerStats) return;
+
+        let changed = false;
+        if (activeKw > (cachedPowerStats.allTimePeakKw || 0)) {
+            cachedPowerStats.allTimePeakKw = activeKw;
+            cachedPowerStats.allTimePeakPercent = powerPct;
+            cachedPowerStats.allTimePeakTimestamp = Date.now();
+            changed = true;
+        }
+
+        if (isRunning && activeKw > (cachedPowerStats.currentCyclePeakKw || 0)) {
+            cachedPowerStats.currentCyclePeakKw = activeKw;
+            cachedPowerStats.currentCyclePeakPercent = powerPct;
+            cachedPowerStats.currentCyclePeakTimestamp = Date.now();
+            changed = true;
+        }
+
+        if (changed) {
+            renderGeneratorPowerStats(cachedPowerStats);
+        }
+    }
+
+    // =========================================================================
+    // HISTÓRICO DE ACIONAMENTO & AUDITORIA DE EVENTOS DA USCA
+    // =========================================================================
+    const uscaHistoryState = {
+        page: 1,
+        limit: 25,
+        total: 0,
+        totalPages: 1,
+        filters: {
+            eventType: 'ALL',
+            startDate: '',
+            endDate: '',
+            search: ''
+        }
+    };
+
+    function getUscaBadgeConfig(eventType) {
+        let badgeClass = 'bg-slate-100 text-slate-700 font-bold';
+        let badgeText = eventType;
+
+        switch (eventType) {
+            case 'GENSET_STARTED':
+                badgeClass = 'bg-emerald-100 text-emerald-800 font-bold';
+                badgeText = '🟢 GERADOR LIGADO (ON)';
+                break;
+            case 'GENSET_STOPPED':
+                badgeClass = 'bg-slate-100 text-slate-700 font-bold';
+                badgeText = '⚪ GERADOR DESLIGADO (OFF)';
+                break;
+            case 'ATS_TRANSFERRED_GENSET':
+                badgeClass = 'bg-amber-100 text-amber-900 border border-amber-300 font-bold';
+                badgeText = '⚡ QTA: CARGA NO GERADOR (CGR)';
+                break;
+            case 'ATS_TRANSFERRED_MAINS':
+                badgeClass = 'bg-blue-100 text-blue-800 border border-blue-300 font-bold';
+                badgeText = '🏢 QTA: CARGA NA REDE (CRD)';
+                break;
+            case 'USCA_SHUTDOWN':
+                badgeClass = 'bg-red-100 text-red-800 border border-red-400 font-bold animate-pulse';
+                badgeText = '🛑 DESLIGAMENTO (SHUTDOWN)';
+                break;
+            case 'USCA_TRIP':
+                badgeClass = 'bg-orange-100 text-orange-900 border border-orange-400 font-bold animate-pulse';
+                badgeText = '⚠️ DESARME ELÉTRICO (TRIP)';
+                break;
+            case 'USCA_WARNING':
+                badgeClass = 'bg-amber-100 text-amber-900 border border-amber-300 font-bold';
+                badgeText = '🔔 ADVERTÊNCIA (AVISO)';
+                break;
+            case 'USCA_ALARM_CLEARED':
+                badgeClass = 'bg-emerald-100 text-emerald-800 font-bold';
+                badgeText = '✅ ALARME NORMALIZADO';
+                break;
+            case 'USCA_MODE_AUTO':
+                badgeClass = 'bg-indigo-100 text-indigo-800 font-bold';
+                badgeText = '🔄 MODO AUTO DEFINIDO';
+                break;
+            case 'USCA_MODE_MANUAL':
+                badgeClass = 'bg-amber-100 text-amber-800 font-bold';
+                badgeText = '✋ MODO MANUAL DEFINIDO';
+                break;
+            case 'USCA_MODE_STOP':
+                badgeClass = 'bg-slate-100 text-slate-700 font-bold';
+                badgeText = '⏹️ MODO PARADO DEFINIDO';
+                break;
+            case 'USCA_START_COMMAND':
+                badgeClass = 'bg-emerald-100 text-emerald-800 font-bold';
+                badgeText = '⚡ COMANDO START (LIGAR)';
+                break;
+            case 'USCA_STOP_COMMAND':
+                badgeClass = 'bg-red-100 text-red-800 font-bold';
+                badgeText = '🛑 COMANDO STOP (PARAR)';
+                break;
+            case 'USCA_RESET_ALARMS_ACTION':
+                badgeClass = 'bg-blue-100 text-blue-800 font-bold';
+                badgeText = '🔄 RESET DE ALARMES';
+                break;
+            case 'USCA_STOP_MODE_ALERT':
+                badgeClass = 'bg-red-100 text-red-900 border border-red-300 font-bold animate-pulse';
+                badgeText = '🛑 MODO STOP PROLONGADO';
+                break;
+            case 'OPERATOR_COMMENT':
+                badgeClass = 'bg-indigo-100 text-indigo-900 border border-indigo-300 font-bold';
+                badgeText = '💬 COMENTÁRIO OPERADOR';
+                break;
+            default:
+                badgeClass = 'bg-slate-100 text-slate-700 font-bold';
+                badgeText = eventType;
+        }
+
+        return { badgeClass, badgeText };
+    }
+
+    function createUscaHistoryRowElement(event) {
+        const date = new Date(event.timestamp);
+        const timeStr = date.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const dateStr = date.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+        const { badgeClass, badgeText } = getUscaBadgeConfig(event.event_type);
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-surface-container-low transition-colors';
+        const displayMode = (event.mode || '-').toUpperCase();
+
+        let pumpNameHtml = event.pump_name || 'USCA SmartGen';
+        if (event.event_type === 'OPERATOR_COMMENT') {
+            const commentText = event.details || '';
+            pumpNameHtml = `
+                <div>
+                    <span class="font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[15px]">chat</span>
+                        ${event.pump_name || 'Comentário Operacional'}
+                    </span>
+                    <div class="text-[12px] font-normal text-on-surface mt-1 p-1.5 rounded bg-surface-container-low border border-outline-variant/60 whitespace-pre-wrap">${escapeHtml(commentText)}</div>
+                </div>
+            `;
+        }
+
+        tr.innerHTML = `
+            <td class="py-2.5 px-3 text-on-surface-variant font-mono text-[12px] align-top">${dateStr} ${timeStr}</td>
+            <td class="py-2.5 px-3 font-bold text-on-surface align-top">${pumpNameHtml}</td>
+            <td class="py-2.5 px-3 uppercase text-[11px] font-mono text-on-surface-variant align-top">${event.node_id || 'usca'}</td>
+            <td class="py-2.5 px-3 align-top"><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-surface-container-highest uppercase">${displayMode}</span></td>
+            <td class="py-2.5 px-3 text-[12px] font-medium text-on-surface align-top">
+                <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px] text-primary">person</span>
+                    <span>${event.operator || 'Sistema (USCA)'}</span>
+                </div>
+            </td>
+            <td class="py-2.5 px-3 align-top"><span class="text-[10px] px-2 py-0.5 rounded ${badgeClass}">${badgeText}</span></td>
+        `;
+        return tr;
+    }
+
+    function appendUscaHistoryRow(event, prepend = true) {
+        const tbody = document.getElementById('uscaHistoryTableBody');
+        if (!tbody) return;
+
+        if (tbody.children.length === 1 && (tbody.children[0].innerText.includes('Nenhum') || tbody.children[0].innerText.includes('Carregando'))) {
+            tbody.innerHTML = '';
+        }
+
+        const tr = createUscaHistoryRowElement(event);
+        if (prepend && tbody.firstChild) {
+            tbody.insertBefore(tr, tbody.firstChild);
+        } else {
+            tbody.appendChild(tr);
+        }
+    }
+
+    function updateUscaPaginationUI() {
+        const rangeEl = document.getElementById('uscaHistoryRangeText');
+        const totalEl = document.getElementById('uscaHistoryTotalText');
+        const currPageEl = document.getElementById('uscaHistoryCurrentPage');
+        const totalPagesEl = document.getElementById('uscaHistoryTotalPages');
+        const btnPrev = document.getElementById('btnUscaHistPrev');
+        const btnNext = document.getElementById('btnUscaHistNext');
+        const btnFirst = document.getElementById('btnUscaHistFirst');
+        const btnLast = document.getElementById('btnUscaHistLast');
+
+        const startIdx = uscaHistoryState.total === 0 ? 0 : (uscaHistoryState.page - 1) * uscaHistoryState.limit + 1;
+        const endIdx = Math.min(uscaHistoryState.page * uscaHistoryState.limit, uscaHistoryState.total);
+
+        if (rangeEl) rangeEl.textContent = `${startIdx}-${endIdx}`;
+        if (totalEl) totalEl.textContent = String(uscaHistoryState.total);
+        if (currPageEl) currPageEl.textContent = String(uscaHistoryState.page);
+        if (totalPagesEl) totalPagesEl.textContent = String(uscaHistoryState.totalPages);
+
+        if (btnPrev) btnPrev.disabled = uscaHistoryState.page <= 1;
+        if (btnFirst) btnFirst.disabled = uscaHistoryState.page <= 1;
+        if (btnNext) btnNext.disabled = uscaHistoryState.page >= uscaHistoryState.totalPages;
+        if (btnLast) btnLast.disabled = uscaHistoryState.page >= uscaHistoryState.totalPages;
+    }
+
+    function buildUscaHistoryQueryUrl(extraParams = {}) {
+        const params = new URLSearchParams({
+            page: String(extraParams.page || uscaHistoryState.page),
+            limit: String(extraParams.limit || uscaHistoryState.limit),
+            nodeId: 'usca',
+        });
+
+        const f = uscaHistoryState.filters;
+        if (f.eventType && f.eventType !== 'ALL') params.set('eventType', f.eventType);
+        if (f.startDate) params.set('startDate', f.startDate);
+        if (f.endDate) params.set('endDate', f.endDate);
+        if (f.search && f.search.trim()) params.set('search', f.search.trim());
+
+        if (extraParams.export) {
+            params.set('export', extraParams.export);
+        }
+
+        return `/api/v1/history/pumps?${params.toString()}`;
+    }
+
+    async function loadUscaHistory(page = 1) {
+        const tbody = document.getElementById('uscaHistoryTableBody');
+        uscaHistoryState.page = page;
+
+        try {
+            const url = buildUscaHistoryQueryUrl({ page });
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (data.success) {
+                uscaHistoryState.total = data.pagination?.total ?? (data.events?.length || 0);
+                uscaHistoryState.totalPages = data.pagination?.totalPages ?? 1;
+
+                if (tbody) {
+                    tbody.innerHTML = '';
+                    if (!data.events || data.events.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-on-surface-variant font-body-md italic">Nenhum evento do gerador ou auditoria encontrado com os filtros selecionados.</td></tr>`;
+                    } else {
+                        data.events.forEach(evt => appendUscaHistoryRow(evt, false));
+                    }
+                }
+                updateUscaPaginationUI();
+            } else {
+                if (tbody) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-error font-body-md">Falha ao obter histórico: ${data.error || 'Erro interno'}</td></tr>`;
+                }
+            }
+        } catch (err) {
+            console.error('Erro ao carregar histórico da USCA:', err);
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-error font-body-md">Erro de conexão ao buscar histórico da USCA.</td></tr>`;
+            }
+        }
+    }
+
+    function goToUscaHistoryPage(targetPage) {
+        if (targetPage < 1 || targetPage > uscaHistoryState.totalPages || targetPage === uscaHistoryState.page) return;
+        loadUscaHistory(targetPage);
+    }
+
+    function changeUscaPageSize(newSize) {
+        const sz = parseInt(newSize, 10);
+        if (isNaN(sz) || sz <= 0) return;
+        uscaHistoryState.limit = sz;
+        loadUscaHistory(1);
+    }
+
+    function applyUscaHistoryFilters() {
+        const eventTypeEl = document.getElementById('uscaFilterEventType');
+        const startEl = document.getElementById('uscaFilterStartDate');
+        const endEl = document.getElementById('uscaFilterEndDate');
+        const searchEl = document.getElementById('uscaFilterSearch');
+
+        uscaHistoryState.filters.eventType = eventTypeEl ? eventTypeEl.value : 'ALL';
+        uscaHistoryState.filters.startDate = startEl ? startEl.value : '';
+        uscaHistoryState.filters.endDate = endEl ? endEl.value : '';
+        uscaHistoryState.filters.search = searchEl ? searchEl.value : '';
+
+        loadUscaHistory(1);
+    }
+
+    function clearUscaHistoryFilters() {
+        const eventTypeEl = document.getElementById('uscaFilterEventType');
+        const startEl = document.getElementById('uscaFilterStartDate');
+        const endEl = document.getElementById('uscaFilterEndDate');
+        const searchEl = document.getElementById('uscaFilterSearch');
+
+        if (eventTypeEl) eventTypeEl.value = 'ALL';
+        if (startEl) startEl.value = '';
+        if (endEl) endEl.value = '';
+        if (searchEl) searchEl.value = '';
+
+        uscaHistoryState.filters = {
+            eventType: 'ALL',
+            startDate: '',
+            endDate: '',
+            search: ''
+        };
+
+        loadUscaHistory(1);
+    }
+
+    function setUscaDatePreset(preset) {
+        const startEl = document.getElementById('uscaFilterStartDate');
+        const endEl = document.getElementById('uscaFilterEndDate');
+        if (!startEl || !endEl) return;
+
+        const now = new Date();
+        const formatDate = (d) => {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        };
+
+        if (preset === 'today') {
+            const todayStr = formatDate(now);
+            startEl.value = todayStr;
+            endEl.value = todayStr;
+        } else if (preset === '7days') {
+            const past = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            startEl.value = formatDate(past);
+            endEl.value = formatDate(now);
+        } else if (preset === '30days') {
+            const past = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+            startEl.value = formatDate(past);
+            endEl.value = formatDate(now);
+        } else if (preset === 'all') {
+            startEl.value = '';
+            endEl.value = '';
+        }
+
+        applyUscaHistoryFilters();
+    }
+
+    function exportUscaHistoryCsv() {
+        const url = buildUscaHistoryQueryUrl({ export: 'csv' });
+        window.location.href = url;
+    }
+
+    // =========================================================================
+    // TELEMETRIA E MÉDIAS DO GERADOR (TEMPO RODANDO, STANDBY E MÉDIAS)
+    // =========================================================================
+    let cachedGenAnalytics = null;
+    let genAnalyticsLiveTimer = null;
+
+    function formatSeconds(totalSeconds) {
+        if (!totalSeconds || totalSeconds <= 0) return '0s';
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        if (days > 0) return `${days}d ${hours}h ${minutes}min ${seconds}s`;
+        if (hours > 0) return `${hours}h ${minutes}min ${seconds}s`;
+        if (minutes > 0) return `${minutes}min ${seconds}s`;
+        return `${seconds}s`;
+    }
+
+    async function loadGeneratorAnalytics() {
+        try {
+            const res = await fetch('/api/v1/history/pumps/analytics', { credentials: 'include' });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.analytics) {
+                    renderGeneratorAnalytics(data.analytics);
+                }
+            } else if (res.status === 401) {
+                console.warn('[Analytics Gerador] Sessão não autenticada no endpoint de analytics');
+            }
+        } catch (e) {
+            console.warn('[Analytics Gerador] Erro ao carregar:', e);
+        }
+    }
+
+    function renderGeneratorAnalytics(analytics) {
+        if (!analytics || !analytics.gerador) return;
+        cachedGenAnalytics = analytics.gerador;
+
+        // Se o payload analítico contiver as métricas de potência salvas no banco
+        if (analytics.gerador.powerStats) {
+            cachedPowerStats = analytics.gerador.powerStats;
+            renderGeneratorPowerStats(analytics.gerador.powerStats);
+        }
+
+        // Se o payload contiver a configuração de alerta de modo STOP
+        if (analytics.gerador.stopAlertSettings) {
+            renderGeneratorStopAlertBadge(analytics.gerador.stopAlertSettings);
+        }
+
+        const g = cachedGenAnalytics;
+        const statusBadge = document.getElementById('genAnalyticsStatusBadge');
+        const curDurationEl = document.getElementById('genCurrentStateDuration');
+        const curDescEl = document.getElementById('genCurrentStateDesc');
+        const avgIdleEl = document.getElementById('genAvgIdleDuration');
+        const avgIdleCyclesEl = document.getElementById('genAvgIdleCycles');
+        const avgOnEl = document.getElementById('genAvgOnDuration');
+        const avgOnCyclesEl = document.getElementById('genAvgOnCycles');
+
+        const isRunning = g.currentState === 'ON';
+
+        if (statusBadge) {
+            if (isRunning) {
+                statusBadge.textContent = 'MOTOR EM OPERAÇÃO';
+                statusBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pulse';
+            } else {
+                statusBadge.textContent = '';
+                statusBadge.className = 'hidden';
+            }
+        }
+
+        if (curDurationEl) {
+            curDurationEl.textContent = formatSeconds(g.currentDurationSeconds);
+            curDurationEl.className = isRunning
+                ? 'font-data-lg text-[18px] sm:text-[20px] font-bold text-emerald-700'
+                : 'font-data-lg text-[18px] sm:text-[20px] font-bold text-on-surface';
+        }
+
+        if (curDescEl) {
+            curDescEl.textContent = isRunning
+                ? 'Rodando continuamente agora'
+                : 'Desligado / Em repouso agora';
+        }
+
+        if (avgIdleEl) {
+            avgIdleEl.textContent = g.totalOffCycles >= 1 ? formatSeconds(g.avgOffSeconds) : 'Calculando...';
+        }
+        if (avgIdleCyclesEl) {
+            avgIdleCyclesEl.textContent = g.totalOffCycles > 0
+                ? `${g.totalOffCycles} ciclo(s) em espera finalizado(s)`
+                : 'Aguardando 1º ciclo completo';
+        }
+
+        if (avgOnEl) {
+            avgOnEl.textContent = g.totalOnCycles >= 1 ? formatSeconds(g.avgOnSeconds) : 'Calculando...';
+        }
+        if (avgOnCyclesEl) {
+            avgOnCyclesEl.textContent = g.totalOnCycles > 0
+                ? `${g.totalOnCycles} acionamento(s) finalizado(s)`
+                : 'Aguardando 1º ciclo completo';
+        }
+
+        // Renderização dos cards de Frequência de Acionamentos
+        if (analytics.gerador.activationStats) {
+            renderGeneratorActivationStats(analytics.gerador.activationStats);
+        }
+    }
+
+    function renderGeneratorActivationStats(stats) {
+        if (!stats) return;
+        const c7El = document.getElementById('genAct7dCount');
+        const h7El = document.getElementById('genAct7dHours');
+        const c30El = document.getElementById('genAct30dCount');
+        const h30El = document.getElementById('genAct30dHours');
+        const cCustomEl = document.getElementById('genActCustomCount');
+        const hCustomEl = document.getElementById('genActCustomHours');
+
+        if (c7El) c7El.textContent = stats.last7DaysCount ?? 0;
+        if (h7El) h7El.textContent = `${stats.last7DaysHours ?? 0} h em operação`;
+        if (c30El) c30El.textContent = stats.last30DaysCount ?? 0;
+        if (h30El) h30El.textContent = `${stats.last30DaysHours ?? 0} h em operação`;
+        if (cCustomEl) cCustomEl.textContent = stats.customCount ?? 0;
+        if (hCustomEl) hCustomEl.textContent = `${stats.customHours ?? 0} h em operação`;
+    }
+
+    async function handleGenCustomPeriodChange(days) {
+        const cCustomEl = document.getElementById('genActCustomCount');
+        const hCustomEl = document.getElementById('genActCustomHours');
+        if (cCustomEl) cCustomEl.textContent = '...';
+        if (hCustomEl) hCustomEl.textContent = 'Carregando...';
+
+        try {
+            const res = await fetch(`/api/v1/history/generator/activation-stats?days=${days}`, { credentials: 'include' });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.activationStats) {
+                    if (cCustomEl) cCustomEl.textContent = data.activationStats.customCount ?? 0;
+                    if (hCustomEl) hCustomEl.textContent = `${data.activationStats.customHours ?? 0} h em operação`;
+                }
+            }
+        } catch (e) {
+            console.warn('[ActivationStats] Erro ao carregar período customizado:', e);
+            if (cCustomEl) cCustomEl.textContent = '--';
+            if (hCustomEl) hCustomEl.textContent = 'Erro ao carregar';
+        }
+    }
+
+    // Cronômetro local para incrementar a cada segundo o tempo contínuo
+    if (!genAnalyticsLiveTimer) {
+        genAnalyticsLiveTimer = setInterval(() => {
+            if (cachedGenAnalytics) {
+                cachedGenAnalytics.currentDurationSeconds = (cachedGenAnalytics.currentDurationSeconds || 0) + 1;
+                const curDurationEl = document.getElementById('genCurrentStateDuration');
+                if (curDurationEl) {
+                    curDurationEl.textContent = formatSeconds(cachedGenAnalytics.currentDurationSeconds);
+                }
+            }
+        }, 1000);
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO SOCKET.IO & EVENTOS DE SESSÃO
+    // =========================================================================
+    window.addEventListener('userSessionReady', () => {
+        applyViewerRestrictionsUI();
+    });
+
+    renderNavBar('gerador');
+
+    window.addEventListener('DOMContentLoaded', () => {
+        renderNavBar('gerador');
+        applyViewerRestrictionsUI();
+
+        // 13. Histórico de Eventos e Auditoria da USCA
+        loadUscaHistory(1);
+        loadGeneratorAnalytics();
+        loadGeneratorPowerStats();
+        loadGeneratorStopAlertSettings();
+
+        // Conectar ao Socket.io
+        try {
+            const socket = io();
+
+            socket.on('connect', () => {
+                console.log('[Socket.io USCA] Conectado ao servidor Backend!');
+            });
+
+            socket.on('telemetry:snapshot', (data) => {
+                handleTelemetryUpdate(data);
+            });
+
+            socket.on('telemetry:update', (data) => {
+                handleTelemetryUpdate(data);
+            });
+
+            socket.on('analytics:update', (data) => {
+                if (data) renderGeneratorAnalytics(data);
+            });
+
+            socket.on('pump:event', (eventRecord) => {
+                if (!eventRecord || eventRecord.node_id !== 'usca') return;
+                // Prepend na tabela em tempo real se a primeira página estiver visível
+                if (uscaHistoryState.page === 1) {
+                    appendUscaHistoryRow(eventRecord, true);
+                    uscaHistoryState.total++;
+                    updateUscaPaginationUI();
+                }
+            });
+
+            socket.on('health:changed', (event) => {
+                if (!event || event.nodeId !== 'usca') return;
+                const updatePayload = {
+                    systemHealth: {
+                        usca: event.health
+                    },
+                    telemetry: {
+                        usca: latestUscaState
+                    }
+                };
+                handleTelemetryUpdate(updatePayload);
+            });
+
+            socket.on('connect_error', (err) => {
+                console.warn('[Socket.io USCA] Erro de conexão:', err?.message);
+                if (err && (err.message === 'UNAUTHORIZED' || err.message?.toLowerCase().includes('unauthorized'))) {
+                    localStorage.removeItem('loggedUser');
+                    window.location.replace('login.html');
+                }
+            });
+
+            socket.on('disconnect', () => {
+                console.warn('[Socket.io USCA] Desconectado do Backend!');
+                handleTelemetryUpdate({
+                    systemHealth: {
+                        usca: { connected: false, rttMs: 0 }
+                    },
+                    telemetry: {
+                        usca: latestUscaState
+                    }
+                });
+            });
+        } catch (err) {
+            console.error('[Socket.io USCA] Falha ao inicializar Socket.io:', err);
+        }
+    });
+
+    // ==========================================
+    // Configurações Individuais de Alarmes da USCA
+    // ==========================================
+    let currentUscaCategoryTab = 'EVENT';
+    let uscaDefinitions = [];
+    let uscaUserFilters = {};
+    let isUscaTelegramLinked = false;
+
+    async function openUscaAlarmConfigModal() {
+        document.body.classList.add('overflow-hidden');
+        const modal = document.getElementById('uscaAlarmConfigModal');
+        const statusMsg = document.getElementById('uscaAlarmModalStatusMsg');
+        const btnSave = document.getElementById('btnSaveUscaAlarmConfig');
+
+        if (statusMsg) {
+            statusMsg.className = 'hidden text-[12px] p-2.5 rounded-lg';
+            statusMsg.textContent = '';
+        }
+
+        if (modal) modal.classList.remove('hidden');
+
+        try {
+            const res = await fetch('/api/v1/notifications/user/settings', { credentials: 'include' });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.success && data.telegram) {
+                    isUscaTelegramLinked = Boolean(data.telegram.linked);
+                    const tgStatusBadge = document.getElementById('uscaTgStatusBadge');
+                    const unlinkedBox = document.getElementById('uscaTgUnlinkedBox');
+                    const linkedBox = document.getElementById('uscaTgLinkedBox');
+                    const linkedChatNameEl = document.getElementById('uscaLinkedChatNameDisplay');
+
+                    if (isUscaTelegramLinked) {
+                        if (tgStatusBadge) {
+                            tgStatusBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400';
+                            tgStatusBadge.textContent = 'Vinculado';
+                        }
+                        if (unlinkedBox) unlinkedBox.classList.add('hidden');
+                        if (linkedBox) linkedBox.classList.remove('hidden');
+                        const rawChatName = (data.telegram.chatName || '').trim();
+                        const isDefaultOrEnvName = !rawChatName || rawChatName === 'Chat Privado' || rawChatName.startsWith('Config .env') || rawChatName === String(data.telegram.chatId);
+                        if (linkedChatNameEl) {
+                            linkedChatNameEl.textContent = isDefaultOrEnvName ? `(ID: ${data.telegram.chatId})` : `${rawChatName} (ID: ${data.telegram.chatId})`;
+                        }
+                    } else {
+                        if (tgStatusBadge) {
+                            tgStatusBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400';
+                            tgStatusBadge.textContent = 'Não Vinculado';
+                        }
+                        if (unlinkedBox) unlinkedBox.classList.remove('hidden');
+                        if (linkedBox) linkedBox.classList.add('hidden');
+                    }
+
+                    if (data.telegram.uscaAlarms) {
+                        uscaDefinitions = data.telegram.uscaAlarms.definitions || [];
+                        uscaUserFilters = data.telegram.uscaAlarms.userFilters || {};
+                    }
+                }
+            }
+        } catch (e) {
+            console.warn('Falha ao carregar configurações de alarmes da USCA:', e);
+        }
+
+        if (btnSave) btnSave.disabled = !isUscaTelegramLinked;
+
+        renderUscaAlarmCards();
+    }
+
+    async function unlinkUscaUserTelegram() {
+        if (!confirm('Deseja realmente desvincular o Telegram da sua conta? Você deixará de receber notificações personalizadas.')) {
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/v1/notifications/user/telegram/unlink', {
+                method: 'POST',
+                credentials: 'include',
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                openUscaAlarmConfigModal();
+            } else {
+                alert(data.error || 'Erro ao desvincular Telegram.');
+            }
+        } catch (err) {
+            alert('Falha ao desvincular Telegram.');
+        }
+    }
+
+    function closeUscaAlarmConfigModal() {
+        const modal = document.getElementById('uscaAlarmConfigModal');
+        if (modal) modal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    function setUscaAlarmCategoryTab(category) {
+        currentUscaCategoryTab = category;
+
+        const tabs = [
+            { id: 'tabUscaEvent', cat: 'EVENT' },
+            { id: 'tabUscaShutdown', cat: 'SHUTDOWN' },
+            { id: 'tabUscaTrip', cat: 'TRIP' },
+            { id: 'tabUscaWarning', cat: 'WARNING' },
+        ];
+
+        tabs.forEach(t => {
+            const btn = document.getElementById(t.id);
+            if (!btn) return;
+            if (t.cat === category) {
+                btn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1.5 bg-primary text-on-primary shadow-sm cursor-pointer';
+            } else {
+                btn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1.5 text-on-surface-variant hover:bg-surface hover:text-on-surface cursor-pointer';
+            }
+        });
+
+        renderUscaAlarmCards();
+    }
+
+    function renderUscaAlarmCards() {
+        const container = document.getElementById('uscaAlarmCardsContainer');
+        if (!container) return;
+
+        const filteredAlarms = uscaDefinitions.filter(a => a.category === currentUscaCategoryTab);
+
+        if (filteredAlarms.length === 0) {
+            container.innerHTML = '<div class="p-4 text-center text-on-surface-variant text-[12px]">Nenhum alarme disponível nesta categoria.</div>';
+            return;
+        }
+
+        const disabledClass = !isUscaTelegramLinked ? 'opacity-40 pointer-events-none' : '';
+
+        container.innerHTML = filteredAlarms.map(alarm => {
+            const isChecked = uscaUserFilters[alarm.key] !== false;
+            let icon = 'warning';
+            let color = 'text-amber-600';
+            if (alarm.category === 'EVENT') {
+                icon = 'sync_alt';
+                color = 'text-emerald-600';
+            } else if (alarm.category === 'SHUTDOWN') {
+                icon = 'cancel';
+                color = 'text-red-600';
+            } else if (alarm.category === 'TRIP') {
+                icon = 'offline_bolt';
+                color = 'text-amber-600';
+            } else {
+                icon = 'notifications';
+                color = 'text-sky-600';
+            }
+
+            return `
+                <label class="flex items-center justify-between p-2.5 rounded-lg border border-outline-variant/60 bg-surface hover:bg-surface-container-high transition-colors cursor-pointer ${disabledClass}">
+                    <div class="flex items-center gap-2.5 min-w-0 pr-2">
+                        <span class="material-symbols-outlined ${color} text-[20px] shrink-0">${icon}</span>
+                        <div class="min-w-0">
+                            <span class="font-bold text-on-surface text-[12px] block truncate">${alarm.name}</span>
+                            <span class="text-[10px] text-on-surface-variant block truncate">${alarm.description}</span>
+                        </div>
+                    </div>
+                    <input type="checkbox" data-key="${alarm.key}" class="usca-alarm-check rounded text-primary focus:ring-primary w-4 h-4 cursor-pointer shrink-0" ${isChecked ? 'checked' : ''} onchange="uscaUserFilters['${alarm.key}'] = this.checked">
+                </label>
+            `;
+        }).join('');
+    }
+
+    function toggleAllUscaCurrentCategory(state) {
+        if (!isUscaTelegramLinked) return;
+        const filteredAlarms = uscaDefinitions.filter(a => a.category === currentUscaCategoryTab);
+        filteredAlarms.forEach(a => {
+            uscaUserFilters[a.key] = state;
+        });
+        const checks = document.querySelectorAll('.usca-alarm-check');
+        checks.forEach(cb => {
+            cb.checked = state;
+        });
+    }
+
+    async function saveUscaAlarmConfig() {
+        const btnSave = document.getElementById('btnSaveUscaAlarmConfig');
+        const statusMsg = document.getElementById('uscaAlarmModalStatusMsg');
+
+        // Coleta o estado atual dos checkboxes em tela
+        const checks = document.querySelectorAll('.usca-alarm-check');
+        checks.forEach(cb => {
+            const key = cb.dataset.key;
+            if (key) uscaUserFilters[key] = cb.checked;
+        });
+
+        if (btnSave) {
+            btnSave.disabled = true;
+            btnSave.innerHTML = `<span class="material-symbols-outlined text-[16px] animate-spin">refresh</span><span>Salvando...</span>`;
+        }
+
+        try {
+            const res = await fetch('/api/v1/notifications/user/settings', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({
+                    usca_alarm_filters: uscaUserFilters
+                })
+            });
+
+            const data = await res.json();
+            if (statusMsg) {
+                statusMsg.classList.remove('hidden');
+                if (res.ok && data.success) {
+                    statusMsg.className = 'text-[12px] p-2.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200';
+                    statusMsg.textContent = '✔ Preferências de alarmes da USCA salvas e sincronizadas com seu Telegram pessoal!';
+                    setTimeout(() => {
+                        closeUscaAlarmConfigModal();
+                    }, 1400);
+                } else {
+                    statusMsg.className = 'text-[12px] p-2.5 rounded-lg bg-error/10 text-error border border-error/20';
+                    statusMsg.textContent = `❌ ${data.error || data.message || 'Falha ao salvar preferências de alarmes.'}`;
+                }
+            }
+        } catch (err) {
+            if (statusMsg) {
+                statusMsg.classList.remove('hidden');
+                statusMsg.className = 'text-[12px] p-2.5 rounded-lg bg-error/10 text-error border border-error/20';
+                statusMsg.textContent = `❌ Erro de conexão com o servidor: ${err.message}`;
+            }
+        } finally {
+            if (btnSave) {
+                btnSave.disabled = false;
+                btnSave.innerHTML = `<span class="material-symbols-outlined text-[16px]">save</span><span>Salvar</span>`;
+            }
+        }
+    }
+
+    // ==========================================
+    // Configuração de Alarme de Modo STOP Prolongado
+    // ==========================================
+    let cachedStopAlertSettings = { enabled: true, thresholdMinutes: 30 };
+
+    async function loadGeneratorStopAlertSettings() {
+        try {
+            const res = await fetch('/api/v1/history/generator/stop-alert-settings', { credentials: 'include' });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.success && data.settings) {
+                    cachedStopAlertSettings = data.settings;
+                    renderGeneratorStopAlertBadge(data.settings);
+                }
+            }
+        } catch (_) {}
+    }
+
+    function renderGeneratorStopAlertBadge(settings) {
+        if (!settings) return;
+        cachedStopAlertSettings = settings;
+        const badge = document.getElementById('genStopAlertBadge');
+        if (badge) {
+            if (settings.enabled) {
+                const mins = Number(settings.thresholdMinutes) || 30;
+                badge.textContent = mins >= 60 ? `${Math.round(mins / 60)}h` : `${mins}m`;
+                badge.className = 'text-[9px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-mono font-bold';
+            } else {
+                badge.textContent = 'OFF';
+                badge.className = 'text-[9px] px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 font-mono font-bold';
+            }
+        }
+    }
+
+    function openGeneratorStopAlertModal() {
+        if (isUserViewer()) {
+            showAccessDeniedModal('Apenas administradores e operadores podem configurar os parâmetros de alarme de modo manual.');
+            return;
+        }
+
+        const modal = document.getElementById('genStopAlertModal');
+        const chk = document.getElementById('genStopAlertEnabled');
+        const sel = document.getElementById('genStopAlertThreshold');
+        const statusMsg = document.getElementById('genStopAlertStatusMsg');
+
+        if (statusMsg) {
+            statusMsg.className = 'hidden text-[12px] p-2.5 rounded-lg';
+            statusMsg.textContent = '';
+        }
+
+        if (chk) chk.checked = cachedStopAlertSettings.enabled !== false;
+        if (sel) sel.value = String(cachedStopAlertSettings.thresholdMinutes || 30);
+
+        if (modal) {
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+    }
+
+    function closeGeneratorStopAlertModal() {
+        const modal = document.getElementById('genStopAlertModal');
+        if (modal) modal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    async function saveGeneratorStopAlertSettingsUI() {
+        if (isUserViewer()) {
+            closeGeneratorStopAlertModal();
+            showAccessDeniedModal('Apenas administradores e operadores podem configurar os parâmetros de alarme de modo manual.');
+            return;
+        }
+
+        const chk = document.getElementById('genStopAlertEnabled');
+        const sel = document.getElementById('genStopAlertThreshold');
+        const btnSave = document.getElementById('btnSaveGenStopAlert');
+        const statusMsg = document.getElementById('genStopAlertStatusMsg');
+
+        const enabled = chk ? chk.checked : true;
+        const thresholdMinutes = sel ? parseInt(sel.value, 10) : 30;
+
+        if (btnSave) {
+            btnSave.disabled = true;
+            btnSave.innerHTML = `<span class="material-symbols-outlined text-[16px] animate-spin">refresh</span><span>Salvando...</span>`;
+        }
+
+        try {
+            const res = await fetch('/api/v1/history/generator/stop-alert-settings', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ enabled, thresholdMinutes })
+            });
+            const data = await res.json();
+            if (statusMsg) {
+                statusMsg.classList.remove('hidden');
+                if (res.ok && data.success) {
+                    statusMsg.className = 'text-[12px] p-2.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200';
+                    statusMsg.textContent = '✔ Configuração de alarme de modo STOP salva com sucesso!';
+                    renderGeneratorStopAlertBadge(data.settings);
+                    setTimeout(() => {
+                        closeGeneratorStopAlertModal();
+                    }, 1200);
+                } else {
+                    statusMsg.className = 'text-[12px] p-2.5 rounded-lg bg-error/10 text-error border border-error/20';
+                    statusMsg.textContent = `❌ ${data.error || data.message || 'Falha ao salvar configuração.'}`;
+                }
+            }
+        } catch (err) {
+            if (statusMsg) {
+                statusMsg.classList.remove('hidden');
+                statusMsg.className = 'text-[12px] p-2.5 rounded-lg bg-error/10 text-error border border-error/20';
+                statusMsg.textContent = `❌ Erro de conexão com o servidor: ${err.message}`;
+            }
+        } finally {
+            if (btnSave) {
+                btnSave.disabled = false;
+                btnSave.innerHTML = `<span class="material-symbols-outlined text-[16px]">save</span><span>Salvar</span>`;
+            }
+        }
+    }
+
+    // Modal de Comentário do Operador (Telegram & Banco de Dados - USCA)
+    function selectOperatorCommentLevel(level) {
+        const radios = document.getElementsByName('operatorCommentLevel');
+        for (const r of radios) {
+            r.checked = (r.value === level);
+        }
+        updateOperatorCommentCardsUI();
+    }
+
+    function updateOperatorCommentCardsUI() {
+        const selected = document.querySelector('input[name="operatorCommentLevel"]:checked')?.value || 'info';
+        const cardInfo = document.getElementById('cardLevelInfo');
+        const cardWarning = document.getElementById('cardLevelWarning');
+        const cardCritical = document.getElementById('cardLevelCritical');
+
+        const baseClass = "group relative flex flex-col items-center justify-center py-2.5 px-2 rounded-xl border-2 cursor-pointer transition-all shadow-xs";
+
+        if (cardInfo) {
+            if (selected === 'info') {
+                cardInfo.className = baseClass + " border-indigo-600 bg-indigo-50/90 dark:bg-indigo-950/70 ring-2 ring-indigo-500/30 scale-[1.02]";
+                cardInfo.querySelector('.level-check')?.classList.remove('hidden');
+            } else {
+                cardInfo.className = baseClass + " border-outline-variant bg-surface hover:bg-surface-container-low opacity-75";
+                cardInfo.querySelector('.level-check')?.classList.add('hidden');
+            }
+        }
+
+        if (cardWarning) {
+            if (selected === 'warning') {
+                cardWarning.className = baseClass + " border-amber-500 bg-amber-50/90 dark:bg-amber-950/70 ring-2 ring-amber-500/30 scale-[1.02]";
+                cardWarning.querySelector('.level-check')?.classList.remove('hidden');
+            } else {
+                cardWarning.className = baseClass + " border-outline-variant bg-surface hover:bg-surface-container-low opacity-75";
+                cardWarning.querySelector('.level-check')?.classList.add('hidden');
+            }
+        }
+
+        if (cardCritical) {
+            if (selected === 'critical') {
+                cardCritical.className = baseClass + " border-rose-600 bg-rose-50/90 dark:bg-rose-950/70 ring-2 ring-rose-500/30 scale-[1.02]";
+                cardCritical.querySelector('.level-check')?.classList.remove('hidden');
+            } else {
+                cardCritical.className = baseClass + " border-outline-variant bg-surface hover:bg-surface-container-low opacity-75";
+                cardCritical.querySelector('.level-check')?.classList.add('hidden');
+            }
+        }
+    }
+
+    function openOperatorCommentModal(sys = 'USCA') {
+        const modal = document.getElementById('modalOperatorComment');
+        const textarea = document.getElementById('operatorCommentText');
+        const statusMsg = document.getElementById('operatorCommentStatusMsg');
+        const charCount = document.getElementById('operatorCommentCharCount');
+        if (statusMsg) statusMsg.classList.add('hidden');
+        if (textarea) textarea.value = '';
+        if (charCount) charCount.textContent = '0 / 500';
+        selectOperatorCommentLevel('info');
+        if (modal) modal.classList.remove('hidden');
+        setTimeout(() => textarea?.focus(), 100);
+    }
+
+    function closeOperatorCommentModal() {
+        const modal = document.getElementById('modalOperatorComment');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function updateCommentCharCount() {
+        const textarea = document.getElementById('operatorCommentText');
+        const charCount = document.getElementById('operatorCommentCharCount');
+        if (textarea && charCount) {
+            charCount.textContent = `${textarea.value.length} / 500`;
+        }
+    }
+
+    async function submitOperatorComment() {
+        const textarea = document.getElementById('operatorCommentText');
+        const statusMsg = document.getElementById('operatorCommentStatusMsg');
+        const btnSubmit = document.getElementById('btnSubmitOperatorComment');
+        const message = textarea ? textarea.value.trim() : '';
+
+        if (!message) {
+            if (statusMsg) {
+                statusMsg.classList.remove('hidden');
+                statusMsg.className = 'text-[12px] p-2.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200';
+                statusMsg.textContent = '⚠️ Digite uma mensagem antes de disparar o alerta.';
+            }
+            return;
+        }
+
+        let level = 'info';
+        const checkedLevel = document.querySelector('input[name="operatorCommentLevel"]:checked');
+        if (checkedLevel) level = checkedLevel.value;
+
+        if (btnSubmit) {
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = `<span class="material-symbols-outlined text-[16px] animate-spin">refresh</span><span>Disparando...</span>`;
+        }
+
+        try {
+            const res = await fetch('/api/v1/notifications/operator-comment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({
+                    system: 'USCA',
+                    message,
+                    level
+                })
+            });
+
+            const data = await res.json();
+            if (statusMsg) {
+                statusMsg.classList.remove('hidden');
+                if (res.ok && data.success) {
+                    const tgSent = data.telegram?.sent ?? 0;
+                    statusMsg.className = 'text-[12px] p-2.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200';
+                    statusMsg.innerHTML = `✔ <b>Comentário registrado com sucesso!</b><br><span class="text-[11px]">Enviado para <b>${tgSent}</b> assinante(s) do bot do Telegram com este alerta ativo.</span>`;
+                    if (textarea) textarea.value = '';
+                    loadUscaHistory(1);
+                    setTimeout(() => {
+                        closeOperatorCommentModal();
+                    }, 1800);
+                } else {
+                    statusMsg.className = 'text-[12px] p-2.5 rounded-lg bg-error/10 text-error border border-error/20';
+                    statusMsg.textContent = `❌ ${data.error || 'Falha ao registrar comentário.'}`;
+                }
+            }
+        } catch (err) {
+            if (statusMsg) {
+                statusMsg.classList.remove('hidden');
+                statusMsg.className = 'text-[12px] p-2.5 rounded-lg bg-error/10 text-error border border-error/20';
+                statusMsg.textContent = `❌ Erro de conexão com o servidor: ${err.message}`;
+            }
+        } finally {
+            if (btnSubmit) {
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = `<span class="material-symbols-outlined text-[16px]">send</span><span>Disparar</span>`;
+            }
+        }
+    }
+</script>
+
+<!-- Modal: Comentário do Operador (Disparo de Alerta Telegram & Histórico) -->
+<div id="modalOperatorComment" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="card w-full max-w-lg rounded-xl shadow-2xl border border-outline-variant overflow-hidden flex flex-col bg-surface my-auto animate-in fade-in zoom-in-95 duration-150">
+        <!-- Header -->
+        <div class="px-4 sm:px-5 py-3 sm:py-4 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">chat</span>
+                </div>
+                <div class="min-w-0">
+                    <h3 class="font-bold text-on-surface text-[14px] sm:text-[15px] leading-tight">Comentário do Operador</h3>
+                    <p class="text-[11px] text-on-surface-variant">Dispara notificação no Telegram e grava na auditoria do sistema</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeOperatorCommentModal()" class="p-1 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors cursor-pointer shrink-0" title="Fechar">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-4 sm:p-5 space-y-3 sm:space-y-4">
+            <!-- Seletor de Classificação / Severidade -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Classificação do Aviso</label>
+                    <button type="button" onclick="openUserAlertSettingsModal()" class="text-[11px] font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer" title="Configurar quais alertas você recebe no Telegram">
+                        <span class="material-symbols-outlined text-[14px]">tune</span>
+                        <span>Configurar Alertas</span>
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                    <!-- Informativo -->
+                    <label id="cardLevelInfo" onclick="selectOperatorCommentLevel('info')" class="group relative flex flex-col items-center justify-center py-2 sm:py-2.5 px-1 sm:px-2 rounded-xl border-2 cursor-pointer transition-all shadow-xs border-indigo-600 bg-indigo-50/90 dark:bg-indigo-950/70 ring-2 ring-indigo-500/30 scale-[1.02]">
+                        <input type="radio" name="operatorCommentLevel" value="info" checked class="sr-only">
+                        <!-- Check badge flutuante -->
+                        <div class="level-check absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+                            <span class="material-symbols-outlined text-[11px] font-bold">check</span>
+                        </div>
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 flex items-center justify-center mb-1 group-hover:scale-105 transition-transform shadow-xs">
+                            <span class="material-symbols-outlined text-[16px] sm:text-[18px]">info</span>
+                        </div>
+                        <span class="text-[11px] sm:text-[12px] font-bold text-on-surface text-center">Info</span>
+                        <span class="text-[9px] sm:text-[10px] text-on-surface-variant font-medium text-center">Rotina / Turno</span>
+                    </label>
+
+                    <!-- Atenção -->
+                    <label id="cardLevelWarning" onclick="selectOperatorCommentLevel('warning')" class="group relative flex flex-col items-center justify-center py-2 sm:py-2.5 px-1 sm:px-2 rounded-xl border-2 cursor-pointer transition-all shadow-xs border-outline-variant bg-surface hover:bg-surface-container-low opacity-75">
+                        <input type="radio" name="operatorCommentLevel" value="warning" class="sr-only">
+                        <!-- Check badge flutuante -->
+                        <div class="level-check hidden absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-xs">
+                            <span class="material-symbols-outlined text-[11px] font-bold">check</span>
+                        </div>
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-100 dark:bg-amber-900/80 text-amber-700 dark:text-amber-300 flex items-center justify-center mb-1 group-hover:scale-105 transition-transform shadow-xs">
+                            <span class="material-symbols-outlined text-[16px] sm:text-[18px]">warning</span>
+                        </div>
+                        <span class="text-[11px] sm:text-[12px] font-bold text-on-surface text-center">Atenção</span>
+                        <span class="text-[9px] sm:text-[10px] text-on-surface-variant font-medium text-center">Advertência</span>
+                    </label>
+
+                    <!-- Urgente -->
+                    <label id="cardLevelCritical" onclick="selectOperatorCommentLevel('critical')" class="group relative flex flex-col items-center justify-center py-2 sm:py-2.5 px-1 sm:px-2 rounded-xl border-2 cursor-pointer transition-all shadow-xs border-outline-variant bg-surface hover:bg-surface-container-low opacity-75">
+                        <input type="radio" name="operatorCommentLevel" value="critical" class="sr-only">
+                        <!-- Check badge flutuante -->
+                        <div class="level-check hidden absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-xs">
+                            <span class="material-symbols-outlined text-[11px] font-bold">check</span>
+                        </div>
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-rose-100 dark:bg-rose-900/80 text-rose-700 dark:text-rose-300 flex items-center justify-center mb-1 group-hover:scale-105 transition-transform shadow-xs">
+                            <span class="material-symbols-outlined text-[16px] sm:text-[18px]">error</span>
+                        </div>
+                        <span class="text-[11px] sm:text-[12px] font-bold text-on-surface text-center">Urgente</span>
+                        <span class="text-[9px] sm:text-[10px] text-on-surface-variant font-medium text-center">Prioritário</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Campo de Texto -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <label for="operatorCommentText" class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Mensagem / Ocorrência</label>
+                    <span id="operatorCommentCharCount" class="text-[10px] text-on-surface-variant">0 / 500</span>
+                </div>
+                <textarea id="operatorCommentText" rows="4" maxlength="500" oninput="updateCommentCharCount()" placeholder="Descreva a ocorrência, nota de turno, abastecimento, manutenção ou observação do gerador..." class="w-full text-[12px] sm:text-[13px] rounded-lg border border-outline-variant bg-surface text-on-surface p-3 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 resize-none"></textarea>
+            </div>
+
+            <!-- Feedback Msg -->
+            <div id="operatorCommentStatusMsg" class="hidden text-[12px] p-2.5 rounded-lg"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-4 sm:px-5 py-3 border-t border-outline-variant flex flex-col-reverse xs:flex-row items-stretch xs:items-center justify-end gap-2 bg-surface-container-low">
+            <button type="button" onclick="closeOperatorCommentModal()" class="w-full xs:w-auto px-3.5 py-1.5 text-[12px] font-bold border border-outline-variant rounded-lg text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer text-center">
+                Cancelar
+            </button>
+            <button type="button" id="btnSubmitOperatorComment" onclick="submitOperatorComment()" class="w-full xs:w-auto px-4 py-1.5 text-[12px] font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95 disabled:opacity-50 text-center">
+                <span class="material-symbols-outlined text-[16px]">send</span>
+                <span>Disparar</span>
+            </button>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoramento de Reservatórios e Bombas (CLP) | Igor Oliveira Costa</title>
+  <meta name="description" content="Case real de monitoramento de reservatórios de água, poço artesiano e conjuntos motobomba via dois CLPs Siemens LOGO! 8 na UNESP (FCLAr — Araraquara/SP) por Igor Oliveira Costa.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="Igor Oliveira Costa — Página inicial">
+        <span class="brand-name">Igor Oliveira Costa</span>
+        <span class="brand-role">Engenheiro Eletricista</span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        aria-label="Abrir menu"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Navegação principal">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html#portfolio" aria-current="page">Portfólio</a></li>
+          <li><a class="nav-link" href="../index.html#servicos">Serviços</a></li>
+          <li><a class="nav-link" href="../index.html#sobre">Sobre</a></li>
+          <li><a class="nav-link" href="../index.html#contato">Contato</a></li>
+          <li>
+            <a
+              class="nav-cta"
+              href="https://wa.me/5519997759344?text=Ol%C3%A1%20Igor%2C%20vi%20o%20case%20de%20Monitoramento%20de%20Reservat%C3%B3rios%20e%20Bombas%20(CLP)%20no%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto%20semelhante."
+              target="_blank"
+              rel="noopener noreferrer"
+            >WhatsApp</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="case-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Navegação estrutural">
+          <a href="../index.html#portfolio">Portfólio</a>
+          <span aria-hidden="true">/</span>
+          <span>Monitoramento de Reservatórios e Bombas (CLP)</span>
+        </nav>
+
+        <h1 class="case-title">Monitoramento de Reservatórios e Bombas (CLP)</h1>
+        <p class="case-summary">
+          Layout dedicado à supervisão de recalque, reservatórios de água e poço artesiano implantado na UNESP (FCLAr — Araraquara/SP), integrando dois CLPs Siemens LOGO! 8 via Modbus TCP com alertas preditivos de ciclos e proteção contra operação a seco.
+        </p>
+
+        <dl class="case-specs">
+          <div class="spec-item">
+            <dt class="spec-label">Referência</dt>
+            <dd class="spec-value">UNESP — FCLAr (Araraquara/SP)</dd>
+          </div>
+          <div class="spec-item">
+            <dt class="spec-label">Controladores</dt>
+            <dd class="spec-value">2× CLP Siemens LOGO! 8</dd>
+          </div>
+          <div class="spec-item">
+            <dt class="spec-label">Arquitetura</dt>
+            <dd class="spec-value">SCADA Web · Modbus TCP (500 ms)</dd>
+          </div>
+          <div class="spec-item">
+            <dt class="spec-label">Segurança</dt>
+            <dd class="spec-value">Bloqueio por IHM local · Alertas preditivos</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section section-alt screens-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Demonstração ao vivo da interface</h2>
+          <p class="section-subtitle">
+            Interface independente para operação de caixas d'água e conjuntos motobomba. Teste a alternância de bombas, o acionamento do poço, o modo manutenção local ou abra em tela cheia.
+          </p>
+        </div>
+
+        <div class="live-scada-shell" data-scada-shell>
+          <div class="scada-toolbar">
+            <div class="scada-status-pill">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>Interface real (Painel Inteligente UNESP) · Simulação ao vivo disponível em tela cheia</span>
+            </div>
+
+            <div class="scada-controls">
+              <a class="scada-btn" href="demos/code.html" target="_blank" rel="noopener noreferrer">Abrir em nova aba</a>
+              <button
+                type="button"
+                class="scada-btn scada-btn--primary"
+                data-fullscreen-toggle
+                data-label-default="Abrir ao vivo em tela cheia"
+                aria-pressed="false"
+              >Abrir ao vivo em tela cheia</button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="demo-preview-stage"
+            data-fullscreen-toggle
+            aria-label="Abrir demonstração ao vivo do Monitoramento de Reservatórios e Bombas em tela cheia"
+          >
+            <img
+              class="demo-preview-img"
+              src="../assets/img/print-reservatorios-unesp.png"
+              alt="Captura real da interface de Monitoramento de Reservatórios e Bombas (2× CLP Siemens LOGO! 8) do Painel Inteligente UNESP"
+            >
+            <span class="demo-preview-overlay">
+              <span class="demo-preview-pill">Clique para testar ao vivo em tela cheia</span>
+            </span>
+          </button>
+
+          <div class="demo-frame-wrap">
+            <iframe
+              class="demo-iframe"
+              data-demo-src="demos/code.html"
+              title="Interface real do Monitoramento de Reservatórios e Bombas (CLP) — Painel Inteligente UNESP"
+              allow="fullscreen"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section case-details">
+      <div class="container">
+        <div class="details-grid">
+          <div class="detail-block">
+            <h2>Escopo técnico implantado</h2>
+            <ul class="detail-list">
+              <li>Comunicação simultânea via Modbus TCP (ciclo de varredura de 500 ms) com dois CLPs Siemens LOGO! 8 responsáveis pelos reservatórios principais, recalque e poço artesiano.</li>
+              <li>Supervisão dos níveis percentuais dos reservatórios e leitura direta das boias de nível mínimo, nível crítico e supervisão trifásica de falta de fase nos quadros de comando.</li>
+              <li>Acionamento e rodízio equilibrado entre conjuntos motobomba (Bombas A/B no Reservatório 1, Bomba do Poço e Bombas C/D no Reservatório 2) com contagem automática de ciclos.</li>
+              <li>Intertravamento de segurança com o Modo Manutenção na IHM local: quando selecionado em campo, o supervisório bloqueia comandos remotos para proteção da equipe técnica.</li>
+              <li>Registro contínuo de partidas, alternâncias e anomalias em linha do tempo operacional com notificações remotas para atuação antecipada.</li>
+            </ul>
+          </div>
+
+          <div class="detail-block">
+            <h2>Benefícios e manutenção preditiva</h2>
+            <ul class="detail-list">
+              <li>Proteção efetiva contra funcionamento a seco e queima de motores por falta de fase, evitando paralisações no abastecimento de água do campus.</li>
+              <li>Alertas preditivos baseados em frequência excessiva de ciclos (ciclagem curta), identificando falhas em boias, vazamentos em válvulas de retenção ou desbalanceamento de consumo antes da quebra.</li>
+              <li>Desgaste uniforme entre bombas principal e reserva pelo controle automatizado e transparente do número de partidas de cada conjunto.</li>
+              <li>Segurança operacional reforçada pela prioridade absoluta da chave/IHM local durante intervenções elétricas e mecânicas em campo.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="contact-box">
+          <div class="contact-content">
+            <h2 class="contact-title">Quer automatizar estações de recalque e reservatórios com CLP?</h2>
+            <p class="contact-desc">
+              Projeto sistemas de supervisão e controle com CLPs industriais, rodízio inteligente de bombas, proteção elétrica e monitoramento remoto para campus, indústrias e utilidades.
+            </p>
+            <div class="contact-direct">
+              <a href="tel:+5519997759344">(19) 99775-9344</a>
+              <a href="mailto:igor.oliveira.costa@hotmail.com">igor.oliveira.costa@hotmail.com</a>
+            </div>
+          </div>
+          <div class="contact-actions">
+            <a
+              class="btn btn-light"
+              href="https://wa.me/5519997759344?text=Ol%C3%A1%20Igor%2C%20vi%20o%20case%20de%20Monitoramento%20de%20Reservat%C3%B3rios%20e%20Bombas%20(CLP)%20no%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto%20semelhante."
+              target="_blank"
+              rel="noopener noreferrer"
+            >Conversar pelo WhatsApp</a>
+            <a class="btn btn-outline-light" href="mailto:igor.oliveira.costa@hotmail.com">Enviar e-mail</a>
+          </div>
+        </div>
+
+        <nav class="case-nav" aria-label="Navegação entre projetos">
+          <a class="case-nav-link" href="../index.html#portfolio">Voltar ao portfólio</a>
+          <a class="case-nav-link" href="monitoramento-gerador.html">Próximo projeto: Monitoramento de Grupo Gerador (USCA)</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-note">Igor Oliveira Costa — Engenheiro Eletricista · Araraquara, SP</p>
+      <div class="footer-links">
+        <a href="tel:+5519997759344">(19) 99775-9344</a>
+        <a href="mailto:igor.oliveira.costa@hotmail.com">igor.oliveira.costa@hotmail.com</a>
+        <a
+          href="https://wa.me/5519997759344?text=Ol%C3%A1%20Igor%2C%20vi%20o%20case%20de%20Monitoramento%20de%20Reservat%C3%B3rios%20e%20Bombas%20(CLP)%20no%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto%20semelhante."
+          target="_blank"
+          rel="noopener noreferrer"
+        >WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js" defer></script>
+  <script src="../assets/js/scada-sim.js" defer></script>
+</body>
+</html>

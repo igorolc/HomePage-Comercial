@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoramento de Grupo Gerador (USCA) | Igor Oliveira Costa</title>
+  <meta name="description" content="Case real de monitoramento de grupo gerador com USCA SmartGen HGM7120N na UNESP (FCLAr — Araraquara/SP) desenvolvido por Igor Oliveira Costa — telemetria trifásica, ATS e Modbus TCP.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="Igor Oliveira Costa — Página inicial">
+        <span class="brand-name">Igor Oliveira Costa</span>
+        <span class="brand-role">Engenheiro Eletricista</span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        aria-label="Abrir menu"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Navegação principal">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html#portfolio" aria-current="page">Portfólio</a></li>
+          <li><a class="nav-link" href="../index.html#servicos">Serviços</a></li>
+          <li><a class="nav-link" href="../index.html#sobre">Sobre</a></li>
+          <li><a class="nav-link" href="../index.html#contato">Contato</a></li>
+          <li>
+            <a
+              class="nav-cta"
+              href="https://wa.me/5519997759344?text=Ol%C3%A1%20Igor%2C%20vi%20o%20case%20de%20Monitoramento%20de%20Grupo%20Gerador%20(USCA)%20no%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto%20semelhante."
+              target="_blank"
+              rel="noopener noreferrer"
+            >WhatsApp</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="case-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Navegação estrutural">
+          <a href="../index.html#portfolio">Portfólio</a>
+          <span aria-hidden="true">/</span>
+          <span>Monitoramento de Grupo Gerador (USCA)</span>
+        </nav>
+
+        <h1 class="case-title">Monitoramento de Grupo Gerador (USCA)</h1>
+        <p class="case-summary">
+          Sistema SCADA Web implantado na UNESP (FCLAr — Araraquara/SP) para supervisão em tempo real, telemetria elétrica trifásica, monitoramento de motor diesel e controle seguro de chave de transferência automática (ATS) via Modbus TCP.
+        </p>
+
+        <dl class="case-specs">
+          <div class="spec-item">
+            <dt class="spec-label">Referência</dt>
+            <dd class="spec-value">UNESP — FCLAr (Araraquara/SP)</dd>
+          </div>
+          <div class="spec-item">
+            <dt class="spec-label">Controladora</dt>
+            <dd class="spec-value">USCA SmartGen HGM7120N (276 kW)</dd>
+          </div>
+          <div class="spec-item">
+            <dt class="spec-label">Arquitetura</dt>
+            <dd class="spec-value">SCADA Web · Modbus TCP · Socket.IO</dd>
+          </div>
+          <div class="spec-item">
+            <dt class="spec-label">Alertas</dt>
+            <dd class="spec-value">Telegram Bot · Web Push · Histórico</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section section-alt screens-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Demonstração ao vivo da interface</h2>
+          <p class="section-subtitle">
+            Os valores abaixo simulam a telemetria em tempo real da USCA. Use os controles para alternar entre operação em rede e entrada do gerador ou abra em tela cheia.
+          </p>
+        </div>
+
+        <div class="live-scada-shell" data-scada-shell>
+          <div class="scada-toolbar">
+            <div class="scada-status-pill">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>Interface real (Painel Inteligente UNESP) · Simulação ao vivo disponível em tela cheia</span>
+            </div>
+
+            <div class="scada-controls">
+              <a class="scada-btn" href="demos/gerador.html" target="_blank" rel="noopener noreferrer">Abrir em nova aba</a>
+              <button
+                type="button"
+                class="scada-btn scada-btn--primary"
+                data-fullscreen-toggle
+                data-label-default="Abrir ao vivo em tela cheia"
+                aria-pressed="false"
+              >Abrir ao vivo em tela cheia</button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="demo-preview-stage"
+            data-fullscreen-toggle
+            aria-label="Abrir demonstração ao vivo do Monitoramento de Grupo Gerador em tela cheia"
+          >
+            <img
+              class="demo-preview-img"
+              src="../assets/img/print-gerador-unesp.png"
+              alt="Captura real da interface de Monitoramento de Grupo Gerador (USCA SmartGen HGM7120N) do Painel Inteligente UNESP"
+            >
+            <span class="demo-preview-overlay">
+              <span class="demo-preview-pill">Clique para testar ao vivo em tela cheia</span>
+            </span>
+          </button>
+
+          <div class="demo-frame-wrap">
+            <iframe
+              class="demo-iframe"
+              data-demo-src="demos/gerador.html"
+              title="Interface real do Monitoramento de Grupo Gerador (USCA) — Painel Inteligente UNESP"
+              allow="fullscreen"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section case-details">
+      <div class="container">
+        <div class="details-grid">
+          <div class="detail-block">
+            <h2>Escopo técnico implantado</h2>
+            <ul class="detail-list">
+              <li>Leitura contínua da controladora USCA SmartGen HGM7120N (276 kW) via protocolo Modbus TCP, com atualização em tempo real via Socket.IO para navegadores desktop e mobile.</li>
+              <li>Aquisição trifásica de tensões de linha da rede e do gerador, correntes por fase, frequência, potência ativa (kW), potência aparente (kVA), fator de potência e percentual de carga.</li>
+              <li>Supervisão das chaves de transferência automática (ATS) com indicação inequívoca de estado entre Chave Rede (CRD) e Chave Gerador (CGR) e intertravamento lógico de segurança.</li>
+              <li>Monitoramento do grupo motopropulsor: rotação (RPM), pressão de óleo lubrificante, temperatura de arrefecimento, tensão do banco de baterias, horímetro acumulado e nível de combustível.</li>
+              <li>Sistema de alarmes e notificações instantâneas por Telegram Bot e Web Push para falta de rede, transferência de carga, baixa tensão de bateria ou falhas de partida, com registro em histórico.</li>
+            </ul>
+          </div>
+
+          <div class="detail-block">
+            <h2>Benefícios para a operação</h2>
+            <ul class="detail-list">
+              <li>Visibilidade imediata da condição de suprimento elétrico do campus sem necessidade de deslocamento até a casa de máquinas durante quedas de energia.</li>
+              <li>Prevenção de falhas na partida automática por acompanhamento contínuo da tensão da bateria de partida, temperatura de pré-aquecimento e nível de combustível.</li>
+              <li>Acompanhamento preciso do balanço de carga entre fases e do carregamento nominal do gerador durante testes periódicos e operações reais em emergência.</li>
+              <li>Histórico confiável de eventos, horas trabalhadas e transferências para planejamento de manutenção preventiva e auditoria de disponibilidade elétrica.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="contact-box">
+          <div class="contact-content">
+            <h2 class="contact-title">Precisa monitorar grupos geradores ou quadros ATS em tempo real?</h2>
+            <p class="contact-desc">
+              Desenvolvo soluções SCADA Web sob medida integradas a controladoras USCA e CLPs, com telemetria confiável e alertas imediatos para sua equipe de manutenção.
+            </p>
+            <div class="contact-direct">
+              <a href="tel:+5519997759344">(19) 99775-9344</a>
+              <a href="mailto:igor.oliveira.costa@hotmail.com">igor.oliveira.costa@hotmail.com</a>
+            </div>
+          </div>
+          <div class="contact-actions">
+            <a
+              class="btn btn-light"
+              href="https://wa.me/5519997759344?text=Ol%C3%A1%20Igor%2C%20vi%20o%20case%20de%20Monitoramento%20de%20Grupo%20Gerador%20(USCA)%20no%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto%20semelhante."
+              target="_blank"
+              rel="noopener noreferrer"
+            >Conversar pelo WhatsApp</a>
+            <a class="btn btn-outline-light" href="mailto:igor.oliveira.costa@hotmail.com">Enviar e-mail</a>
+          </div>
+        </div>
+
+        <nav class="case-nav" aria-label="Navegação entre projetos">
+          <a class="case-nav-link" href="../index.html#portfolio">Voltar ao portfólio</a>
+          <a class="case-nav-link" href="monitoramento-reservatorios.html">Próximo projeto: Monitoramento de Reservatórios e Bombas (CLP)</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-note">Igor Oliveira Costa — Engenheiro Eletricista · Araraquara, SP</p>
+      <div class="footer-links">
+        <a href="tel:+5519997759344">(19) 99775-9344</a>
+        <a href="mailto:igor.oliveira.costa@hotmail.com">igor.oliveira.costa@hotmail.com</a>
+        <a
+          href="https://wa.me/5519997759344?text=Ol%C3%A1%20Igor%2C%20vi%20o%20case%20de%20Monitoramento%20de%20Grupo%20Gerador%20(USCA)%20no%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto%20semelhante."
+          target="_blank"
+          rel="noopener noreferrer"
+        >WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js" defer></script>
+  <script src="../assets/js/scada-sim.js" defer></script>
+</body>
+</html>
